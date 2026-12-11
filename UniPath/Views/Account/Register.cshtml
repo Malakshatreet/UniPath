@@ -1,0 +1,240 @@
+﻿@model UniPath.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Sign Up - UniPath";
+}
+
+<section class="section" style="margin-top: 100px; padding: 60px 0;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+
+                <div class="card shadow border-0 rounded-4 p-4 p-md-5">
+
+                    <div class="text-center mb-4">
+                        <h3 class="fw-bold text-dark">
+                            Create Student Account
+                        </h3>
+
+                        <p class="text-muted">
+                            Join UniPath to form your project team & find internships
+                        </p>
+                    </div>
+
+                    <form asp-controller="Account"
+                          asp-action="Register"
+                          method="post"
+                          class="php-email-form">
+
+                        @Html.AntiForgeryToken()
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="text-danger mb-3">
+                        </div>
+
+                        <!-- Full Name and Email -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 form-group mb-3">
+
+                                <label asp-for="FullName"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="FullName"
+                                       class="form-control py-2"
+                                       placeholder="Ahmad Ali" />
+
+                                <span asp-validation-for="FullName"
+                                      class="text-danger small">
+                                </span>
+
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+
+                                <label asp-for="Email"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <input asp-for="Email"
+                                       class="form-control py-2"
+                                       placeholder="student@university.edu.jo" />
+
+                                <span asp-validation-for="Email"
+                                      class="text-danger small">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Major and Graduation Year -->
+
+                        <div class="row">
+
+                            <div class="col-md-6 form-group mb-3">
+
+                                <label asp-for="MajorId"
+                                       class="form-label fw-semibold">
+                                    Academic Major
+                                </label>
+
+                                <select asp-for="MajorId"
+                                        asp-items="Model.Majors"
+                                        class="form-select py-2">
+
+                                    <option value="">
+                                        Select Major
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="MajorId"
+                                      class="text-danger small">
+                                </span>
+
+                            </div>
+
+                            <div class="col-md-6 form-group mb-3">
+
+                                <label asp-for="GraduationYear"
+                                       class="form-label fw-semibold">
+                                </label>
+
+                                <select asp-for="GraduationYear"
+                                        asp-items="Model.GraduationYears"
+                                        class="form-select py-2">
+
+                                    <option value="">
+                                        Select Year
+                                    </option>
+
+                                </select>
+
+                                <span asp-validation-for="GraduationYear"
+                                      class="text-danger small">
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Password -->
+
+                        <div class="form-group mb-3">
+
+                            <label asp-for="Password"
+                                   class="form-label fw-semibold">
+                            </label>
+
+                            <div class="input-group">
+
+                                <input asp-for="Password"
+                                       class="form-control py-2"
+                                       id="password"
+                                       placeholder="Create a password" />
+
+                                <button class="btn btn-outline-secondary"
+                                        type="button"
+                                        id="togglePassword">
+
+                                    <i class="bi bi-eye"
+                                       id="toggleIcon"></i>
+
+                                </button>
+
+                            </div>
+
+                            <span asp-validation-for="Password"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+                        <!-- Confirm Password -->
+
+                        <div class="form-group mb-4">
+
+                            <label asp-for="ConfirmPassword"
+                                   class="form-label fw-semibold">
+                            </label>
+
+                            <input asp-for="ConfirmPassword"
+                                   class="form-control py-2"
+                                   placeholder="Confirm your password" />
+
+                            <span asp-validation-for="ConfirmPassword"
+                                  class="text-danger small">
+                            </span>
+
+                        </div>
+
+                        <!-- Submit -->
+
+                        <div class="d-grid mb-3">
+
+                            <button type="submit"
+                                    class="btn btn-primary py-2 fw-bold">
+                                Register Account
+                            </button>
+
+                        </div>
+
+                        <!-- Login Link -->
+
+                        <div class="text-center">
+
+                            <p class="text-muted small mb-0">
+
+                                Already have an account?
+
+                                <a asp-controller="Account"
+                                   asp-action="Login"
+                                   class="fw-semibold text-primary">
+                                    Sign In
+                                </a>
+
+                            </p>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        const togglePassword =
+            document.getElementById('togglePassword');
+
+        const password =
+            document.getElementById('password');
+
+        const toggleIcon =
+            document.getElementById('toggleIcon');
+
+        togglePassword.addEventListener('click', function () {
+
+            const type =
+                password.getAttribute('type') === 'password'
+                    ? 'text'
+                    : 'password';
+
+            password.setAttribute('type', type);
+
+            toggleIcon.classList.toggle('bi-eye');
+            toggleIcon.classList.toggle('bi-eye-slash');
+
+        });
+    </script>
+}

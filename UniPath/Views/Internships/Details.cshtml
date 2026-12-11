@@ -1,0 +1,602 @@
+﻿@model UniPath.ViewModels.InternshipDetailsViewModel
+
+@{
+    ViewData["Title"] = "Internship Details - UniPath";
+
+    var internship = Model.Internship;
+
+    var company = internship.Company;
+
+    var location = !string.IsNullOrWhiteSpace(internship.Location)
+        ? internship.Location
+        : company?.Location;
+
+    var matchingRequirement = internship.Requirements
+        .FirstOrDefault(r => r.MajorId == (ViewBag.StudentMajorId as int?));
+
+    var postedText = internship.CreatedAt == default
+        ? "Date not specified"
+        : internship.CreatedAt.Date == DateTime.Today
+            ? "Posted today"
+            : internship.CreatedAt.Date == DateTime.Today.AddDays(-1)
+                ? "Posted yesterday"
+                : $"Posted {Math.Max(0, (DateTime.Today - internship.CreatedAt.Date).Days)} days ago";
+}
+
+<!-- Header / Navbar -->
+<header id="header"
+        class="header d-flex align-items-center fixed-top bg-dark"
+        style="background-color: #0c1017 !important;">
+
+    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+        <a asp-controller="Home" asp-action="Index"
+           class="logo d-flex align-items-center">
+            <h1 class="sitename">UniPath</h1>
+        </a>
+
+        <nav id="navmenu" class="navmenu">
+            <ul>
+                <li>
+                    <a asp-controller="Student" asp-action="Dashboard">Dashboard</a>
+                </li>
+
+                <li>
+                    <a asp-controller="Student" asp-action="Profile">My Profile</a>
+                </li>
+
+                <li>
+                    <a asp-controller="Team" asp-action="Formation">Team Formation</a>
+                </li>
+
+                <li>
+                    <a asp-controller="Internships" asp-action="Index" class="active">Internships</a>
+                </li>
+
+                <li>
+                    <a asp-controller="Student" asp-action="MyApplications">My Applications</a>
+                </li>
+
+                <li class="ms-lg-3">
+                    <form asp-area="Identity"
+                          asp-page="/Account/Logout"
+                          method="post">
+
+                        <button type="submit"
+                                class="btn btn-outline-light btn-sm px-3 py-2">
+                            Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+
+            <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+        </nav>
+
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="main" style="margin-top: 110px; padding-bottom: 60px;">
+    @if (TempData["Success"] != null)
+    {
+        <div class="container mb-3">
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["Success"]
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="container mb-3">
+            <div class="alert alert-danger alert-dismissible fade show">
+                @TempData["Error"]
+                <button type="button" class="btn-close"
+                        data-bs-dismiss="alert"></button>
+            </div>
+        </div>
+    }
+    <div class="container">
+
+        <!-- Back Button -->
+        <div class="row mb-3">
+            <div class="col-12">
+
+                <a asp-controller="Internships"
+                   asp-action="Index"
+                   class="text-decoration-none small text-muted">
+
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Opportunities
+
+                </a>
+
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- Main Details Column -->
+            <div class="col-lg-8">
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white mb-4">
+
+                    <!-- Internship Header -->
+                    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+
+                        <div>
+
+                            @if (Model.IsEligible)
+                            {
+                                <span class="badge bg-success-subtle text-success mb-2">
+                                    <i class="bi bi-check-circle me-1"></i>
+                                    Eligible for Your Profile
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning-subtle text-dark mb-2">
+                                    <i class="bi bi-exclamation-circle me-1"></i>
+                                    Not Eligible
+                                </span>
+                            }
+
+                            <h2 class="fw-bold text-dark mb-1">
+                                @internship.Title
+                            </h2>
+
+                            <p class="text-muted mb-0">
+
+                                <i class="bi bi-building me-1"></i>
+
+                                @(company?.Name ?? "Company not specified")
+
+                                @if (!string.IsNullOrWhiteSpace(location))
+                                {
+                                    <span> • @location</span>
+                                }
+
+                            </p>
+
+                        </div>
+
+                        <div>
+                            <span class="badge bg-light text-dark border p-2">
+                                @postedText
+                            </span>
+                        </div>
+
+                    </div>
+
+                    <!-- About -->
+                    <h5 class="fw-bold text-dark mb-3">
+                        About the Internship
+                    </h5>
+
+                    <p class="text-muted mb-4">
+                        @(string.IsNullOrWhiteSpace(internship.Description)
+                                                ? "No description available."
+                                                : internship.Description)
+                    </p>
+
+                    <!-- Company Description -->
+                    @if (!string.IsNullOrWhiteSpace(company?.Description))
+                    {
+                        <h5 class="fw-bold text-dark mb-3">
+                            About the Company
+                        </h5>
+
+                        <p class="text-muted mb-4">
+                            @company.Description
+                        </p>
+                    }
+
+                    <!-- Required Skills -->
+                    <h5 class="fw-bold text-dark mb-3">
+                        Required Technical Skills
+                    </h5>
+
+                    <div class="mb-4">
+
+                        @if (internship.InternshipSkills.Any())
+                        {
+                            @foreach (var item in internship.InternshipSkills)
+                            {
+                                var hasSkill = Model.StudentSkillIds.Contains(item.SkillId);
+
+                                var studentLevel = Model.StudentSkillLevels.TryGetValue(
+                                item.SkillId, out var level)
+                                ? level
+                                : null;
+
+                                <div class="border rounded-3 p-3 mb-2">
+
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                                        <div>
+                                            <span class="fw-semibold text-dark">
+                                                @(item.Skill?.Name ?? "Unknown Skill")
+                                            </span>
+
+                                            @if (item.Importance > 0)
+                                            {
+                                                <span class="badge bg-light text-muted border ms-1">
+                                                    Importance: @item.Importance
+                                                </span>
+                                            }
+                                        </div>
+
+                                        @if (hasSkill)
+                                        {
+                                            <span class="badge bg-success-subtle text-success">
+                                                <i class="bi bi-check-circle me-1"></i>
+                                                In Your Profile
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning-subtle text-dark">
+                                                <i class="bi bi-exclamation-circle me-1"></i>
+                                                Missing Skill
+                                            </span>
+                                        }
+
+                                </div>
+
+                                <div class="small text-muted mt-2">
+
+                                    Required Level:
+                                    <strong class="text-dark">
+                                        @(string.IsNullOrWhiteSpace(item.RequiredLevel)
+                                                                            ? "Not specified"
+                                                                            : item.RequiredLevel)
+                                </strong>
+
+                                        <span class="mx-2">|</span>
+
+                                        Your Level:
+                                        <strong class="@(hasSkill ? "text-success" : "text-muted")">
+                                            @(studentLevel ?? "Not in your profile")
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+                                                }
+                        }
+                        else
+                        {
+                            <p class="text-muted">
+                                No specific technical skills required.
+                            </p>
+                        }
+
+                    </div>
+
+                    <!-- Academic Requirements -->
+                    <h5 class="fw-bold text-dark mb-3">
+                        Academic Eligibility Requirements
+                    </h5>
+
+                    @if (internship.Requirements.Any())
+                    {
+                        <div class="mb-4">
+
+                            @foreach (var requirement in internship.Requirements)
+                            {
+                                bool isStudentMajor = requirement.MajorId == ViewBag.StudentMajorId as int?;
+
+                                <div class="border rounded-3 p-3 mb-2">
+
+                                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                                        <strong class="text-dark">
+                                            @(requirement.Major?.Name ?? "Unknown Major")
+                                        </strong>
+
+                                        @if (isStudentMajor)
+                                        {
+                                            <span class="badge bg-primary-subtle text-primary">
+                                                Your Major
+                                            </span>
+                                        }
+
+                                    </div>
+
+                                    <div class="small text-muted mt-2">
+                                        Minimum Completed Hours:
+                                        <strong class="text-dark">
+                                            @requirement.MinimumCompletedHours
+                                        </strong>
+                                    </div>
+
+                                </div>
+                            }
+
+                            <div class="bg-light rounded-3 p-3 mt-3">
+
+                                <div class="small text-muted mb-2">
+                                    Your Academic Profile
+                                </div>
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="text-muted">Your Major</span>
+                                    <strong class="text-dark">
+                                        @(Model.StudentMajorName ?? "Not specified")
+                                    </strong>
+                                </div>
+
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">Completed Hours</span>
+                                    <strong class="text-dark">
+                                        @Model.CompletedHours
+                                    </strong>
+                                </div>
+
+                                <hr />
+
+                                <div class="small fw-semibold @(Model.IsEligible ? "text-success" : "text-danger")">
+                                    <i class="bi @(Model.IsEligible ? "bi-check-circle" : "bi-exclamation-circle") me-1"></i>
+                                    @Model.EligibilityMessage
+                                </div>
+
+                            </div>
+
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            No specific academic requirements for this internship.
+                        </div>
+                    }
+
+                    <!-- AI Recommendation -->
+                    @if (Model.MatchScore.HasValue)
+                    {
+                        <h5 class="fw-bold text-dark mb-3">
+                            <i class="bi bi-stars me-1"></i>
+                            AI Match Recommendation
+                        </h5>
+
+                        <div class="bg-light rounded-3 p-3 mb-3">
+
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+
+                                <span class="text-muted">
+                                    Your Match Score
+                                </span>
+
+                                <strong class="text-primary fs-5">
+                                    @Model.MatchScore.Value.ToString("0.##")%
+                                </strong>
+
+                            </div>
+
+                            <div class="progress" style="height: 10px;">
+
+                                <div class="progress-bar bg-primary"
+                                     role="progressbar"
+                                     style="width: @(Math.Clamp(Model.MatchScore.Value, 0m, 100m))%"
+                                     aria-valuenow="@Model.MatchScore.Value"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100">
+                                </div>
+
+                            </div>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.RecommendationExplanation))
+                            {
+                                <p class="text-muted small mt-3 mb-0">
+                                    @Model.RecommendationExplanation
+                                </p>
+                            }
+
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+            <!-- Sidebar Actions Column -->
+            <div class="col-lg-4">
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-top"
+                     style="top: 100px;">
+
+                    <h4 class="fw-bold text-dark mb-3">
+                        Application Summary
+                    </h4>
+
+                    <ul class="list-unstyled text-muted small mb-4">
+
+                        <li class="mb-3 d-flex justify-content-between gap-2">
+                            <span>Application Deadline:</span>
+
+                            <strong class="text-dark text-end">
+                                @(internship.Deadline.HasValue
+                                                                ? internship.Deadline.Value.ToString("dd MMM yyyy")
+                                                                : "Not specified")
+                            </strong>
+                        </li>
+
+                        <li class="mb-3 d-flex justify-content-between gap-2">
+                            <span>Location:</span>
+
+                            <strong class="text-dark text-end">
+                                @(location ?? "Not specified")
+                            </strong>
+                        </li>
+
+                        <li class="mb-3 d-flex justify-content-between gap-2">
+                            <span>Company:</span>
+
+                            <strong class="text-dark text-end">
+                                @(company?.Name ?? "Not specified")
+                            </strong>
+                        </li>
+
+                        <li class="mb-3 d-flex justify-content-between gap-2">
+                            <span>Required Hours:</span>
+
+                            <strong class="text-dark text-end">
+                                @(Model.MinimumRequiredHours?.ToString() ?? "Not specified")
+                            </strong>
+                        </li>
+
+                    </ul>
+
+                    <div class="d-grid gap-2">
+
+                        @if (Model.HasApplied)
+                        {
+                            <button type="button"
+                                    class="btn btn-success py-2 fw-bold"
+                                    disabled>
+
+                                <i class="bi bi-check-circle me-1"></i>
+                                Already Applied
+
+                            </button>
+                        }
+                        else if (Model.IsEligible)
+                        {
+                            <button class="btn btn-primary py-2 fw-bold"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#applyModal">
+
+                                <i class="bi bi-send me-1"></i>
+                                Apply Now
+
+                            </button>
+                        }
+                        else
+                        {
+                            <button type="button"
+                                    class="btn btn-secondary py-2 fw-bold"
+                                    disabled>
+
+                                Not Eligible to Apply
+
+                            </button>
+                        }
+
+                        <a asp-controller="Internships"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary py-2">
+
+                            Back to List
+
+                        </a>
+
+                    </div>
+
+                    @if (Model.HasApplied)
+                    {
+                        <div class="alert alert-success small mt-3 mb-0">
+                            You have already submitted an application for this internship.
+                            You can track its status from My Applications.
+                        </div>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- Apply Modal -->
+<!-- Apply Modal -->
+@if (!Model.HasApplied && Model.IsEligible)
+{
+    <div class="modal fade" id="applyModal" tabindex="-1"
+         aria-labelledby="applyModalLabel" aria-hidden="true">
+
+        <div class="modal-dialog">
+            <div class="modal-content rounded-4 border-0">
+
+                <form asp-controller="Internships"
+                      asp-action="Apply"
+                      asp-route-id="@internship.Id"
+                      method="post">
+
+                    @Html.AntiForgeryToken()
+
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title fw-bold"
+                            id="applyModalLabel">
+                            Submit Internship Application
+                        </h5>
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Close">
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <p class="text-muted small">
+                            You are applying for
+                            <strong>@internship.Title</strong>
+                            at
+                            <strong>
+                                @(company?.Name ?? "the company")
+                            </strong>.
+                            Your academic profile and skill levels
+                            will be attached automatically.
+                        </p>
+
+                        <div class="alert alert-info small mb-0">
+                            Please confirm your application.
+                            You can track its status from My Applications.
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer border-0">
+
+                        <button type="button"
+                                class="btn btn-secondary btn-sm"
+                                data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit"
+                                class="btn btn-primary btn-sm">
+                            <i class="bi bi-send me-1"></i>
+                            Confirm & Submit
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Footer -->
+<footer id="footer" class="footer dark-background mt-auto">
+
+    <div class="container copyright text-center mt-4">
+
+        <p>
+            © <span>Copyright</span>
+            <strong class="px-1 sitename">UniPath</strong>
+            <span>All Rights Reserved</span>
+        </p>
+
+    </div>
+
+</footer>

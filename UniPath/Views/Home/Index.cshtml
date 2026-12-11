@@ -1,0 +1,433 @@
+﻿
+@{
+    Layout = "_UniPathLayout";
+    ViewData["Title"] = "Home";
+}
+
+<!-- Header / Navbar -->
+<header id="header" class="header d-flex align-items-center fixed-top">
+    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+        <a asp-controller="Home" asp-action="Index" class="logo d-flex align-items-center">
+            <h1 class="sitename">UniPath</h1>
+        </a>
+
+        <nav id="navmenu" class="navmenu">
+            <ul>
+                <li><a href="#hero" class="active">Home</a></li>
+                <li><a href="#about">About UniPath</a></li>
+                <li><a href="#features">Core Features</a></li>
+                <li><a href="#how-it-works">How It Works</a></li>
+
+                <li>
+                    <a asp-controller="Internships" asp-action="Index">
+                        Browse Internships
+                    </a>
+                </li>
+
+                <li class="ms-lg-3">
+                    <a asp-controller="Account" asp-action="Login"
+                       class="btn btn-outline-light px-3 py-2 text-white">
+                        Login
+                    </a>
+                </li>
+
+                <li class="ms-lg-2">
+                    <a asp-controller="Account" asp-action="Register"
+                       class="btn btn-primary px-3 py-2 text-white">
+                        Sign Up
+                    </a>
+                </li>
+            </ul>
+
+            <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+        </nav>
+    </div>
+</header>
+
+<main class="main">
+
+    <!-- Hero Section -->
+    <section id="hero" class="hero section dark-background">
+
+        <div id="hero-carousel" class="carousel slide carousel-fade"
+             data-bs-ride="carousel" data-bs-interval="5000">
+
+            <div class="carousel-item active">
+                <img src="~/assets/img/hero-carousel/hero-carousel-1.jpg" alt="UniPath Hero">
+
+                <div class="carousel-container">
+                    <h2>Welcome to UniPath</h2>
+
+                    <p>
+                        Your smart university platform for forming the right graduation-project team and matching with internship opportunities tailored to your academic profile, skills, and career interests.
+                    </p>
+
+                    <div class="d-flex gap-3 justify-content-center flex-wrap">
+                        <a asp-controller="Account" asp-action="Register"
+                           class="btn-get-started">
+                            Get Started Now
+                        </a>
+
+                        <a asp-controller="Account" asp-action="Login"
+                           class="btn-get-started"
+                           style="background: transparent; border: 2px solid #fff;">
+                            Student Login
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <img src="~/assets/img/hero-carousel/hero-carousel-2.jpg" alt="Team Formation">
+
+                <div class="carousel-container">
+                    <h2>Smart Graduation Team Formation</h2>
+
+                    <p>
+                        Stop struggling to find teammates. Connect with students in your major whose technical skills, completed credit hours, and preferred project roles complement yours.
+                    </p>
+
+                    <a asp-controller="Account" asp-action="Register"
+                       class="btn-get-started">
+                        Find Your Team
+                    </a>
+                </div>
+            </div>
+
+            <div class="carousel-item">
+                <img src="~/assets/img/hero-carousel/hero-carousel-3.jpg" alt="Internship Matching">
+
+                <div class="carousel-container">
+                    <h2>Eligibility-Based Internship Matching</h2>
+
+                    <p>
+                        Discover verified training opportunities from partner companies that match your completed academic hours, GPA requirements, and technical skill levels.
+                    </p>
+
+                    <a asp-controller="Internships" asp-action="Index"
+                       class="btn-get-started">
+                        Explore Internships
+                    </a>
+                </div>
+            </div>
+
+            <a class="carousel-control-prev" href="#hero-carousel"
+               role="button" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon bi bi-chevron-left"
+                      aria-hidden="true"></span>
+            </a>
+
+            <a class="carousel-control-next" href="#hero-carousel"
+               role="button" data-bs-slide="next">
+                <span class="carousel-control-next-icon bi bi-chevron-right"
+                      aria-hidden="true"></span>
+            </a>
+
+            <ol class="carousel-indicators"></ol>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about section">
+
+        <div class="container section-title" data-aos="fade-up">
+            <h2>About UniPath</h2>
+            <div>
+                <span>Bridging Academic Projects &</span>
+                <span class="description-title">Career Readiness</span>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row gy-4 align-items-center">
+
+                <div class="col-lg-6 content" data-aos="fade-up" data-aos-delay="100">
+                    <p class="lead">
+                        UniPath is an intelligent university platform designed to solve two critical challenges for senior university students: building balanced graduation project teams and securing relevant field training.
+                    </p>
+
+                    <ul>
+                        <li><i class="bi bi-check2-circle"></i> <span><strong>Data-Driven Team Matching:</strong> Recommendations based on major, skills, roles, and project interests.</span></li>
+
+                        <li><i class="bi bi-check2-circle"></i> <span><strong>Academic Eligibility Checks:</strong> Automatically see if you meet the credit-hour and skill requirements for internships.</span></li>
+
+                        <li><i class="bi bi-check2-circle"></i> <span><strong>Centralized Application Tracking:</strong> Apply to internships and monitor your application statuses in real time.</span></li>
+
+                        <li><i class="bi bi-check2-circle"></i> <span><strong>Transparent Match Scores:</strong> Clear explanations showing why a teammate or internship is recommended for you.</span></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="row gy-4 text-center">
+
+                        <div class="col-6">
+                            <div class="p-4 border rounded shadow-sm bg-light">
+                                <i class="bi bi-people-fill fs-1 text-primary"></i>
+                                <h3 class="mt-2 fw-bold">500+</h3>
+                                <p class="mb-0 text-muted">Active Students</p>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="p-4 border rounded shadow-sm bg-light">
+                                <i class="bi bi-diagram-3-fill fs-1 text-success"></i>
+                                <h3 class="mt-2 fw-bold">120+</h3>
+                                <p class="mb-0 text-muted">Project Teams Formed</p>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="p-4 border rounded shadow-sm bg-light">
+                                <i class="bi bi-building-check fs-1 text-info"></i>
+                                <h3 class="mt-2 fw-bold">45+</h3>
+                                <p class="mb-0 text-muted">Partner Companies</p>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="p-4 border rounded shadow-sm bg-light">
+                                <i class="bi bi-briefcase-fill fs-1 text-warning"></i>
+                                <h3 class="mt-2 fw-bold">90%</h3>
+                                <p class="mb-0 text-muted">Match Accuracy</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Core Features Section -->
+    <section id="features" class="services section light-background">
+
+        <div class="container section-title" data-aos="fade-up">
+            <h2>Core Platform Modules</h2>
+            <div>
+                <span>Explore Our</span>
+                <span class="description-title">Smart Solutions</span>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row gy-4">
+
+                <div class="col-lg-6 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                    <div class="service-item position-relative h-100 p-4 bg-white rounded shadow-sm">
+                        <div class="icon"><i class="bi bi-people"></i></div>
+
+                        <h3>Smart Team Formation</h3>
+
+                        <p>
+                            Forming a graduation project team requires diverse roles—Frontend, Backend, AI/Data, Documentation, and UI/UX. UniPath analyzes student profiles to suggest compatible teammates.
+                        </p>
+
+                        <ul class="list-unstyled mt-3 text-start">
+                            <li class="mb-2"><i class="bi bi-check-lg text-primary me-2"></i>View compatibility match scores (e.g., 92% Match).</li>
+                            <li class="mb-2"><i class="bi bi-check-lg text-primary me-2"></i>Identify complementary skills and preferred project roles.</li>
+                            <li class="mb-2"><i class="bi bi-check-lg text-primary me-2"></i>Read clear AI-style explanations for why a student matches your team.</li>
+                        </ul>
+
+                        <a asp-controller="Team" asp-action="Formation"
+                           class="readmore stretched-link mt-3 d-inline-block">
+                            <span>Preview Team Formation</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="col-lg-6 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="service-item position-relative h-100 p-4 bg-white rounded shadow-sm">
+                        <div class="icon"><i class="bi bi-briefcase"></i></div>
+
+                        <h3>Internship Matching & Tracking</h3>
+
+                        <p>
+                            Stop applying blindly. UniPath connects your academic record and technical skill levels directly with university-approved internship postings from top tech companies.
+                        </p>
+
+                        <ul class="list-unstyled mt-3 text-start">
+                            <li class="mb-2"><i class="bi bi-check-lg text-primary me-2"></i>Instant academic & skill eligibility indicators (Eligible / Missing Requirements).</li>
+                            <li class="mb-2"><i class="bi bi-check-lg text-primary me-2"></i>Filter by major, required skills, location, or application status.</li>
+                            <li class="mb-2"><i class="bi bi-check-lg text-primary me-2"></i>Track applications seamlessly (Pending, Accepted, Rejected).</li>
+                        </ul>
+
+                        <a asp-controller="Internships" asp-action="Index"
+                           class="readmore stretched-link mt-3 d-inline-block">
+                            <span>Browse Internships</span>
+                            <i class="bi bi-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section id="how-it-works" class="services section">
+
+        <div class="container section-title" data-aos="fade-up">
+            <h2>How It Works</h2>
+            <div>
+                <span>Your Journey on</span>
+                <span class="description-title">UniPath in 4 Steps</span>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row gy-4">
+
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="100">
+                    <div class="service-item position-relative text-center p-4 border rounded h-100">
+                        <div class="icon mx-auto"><i class="bi bi-person-vcard"></i></div>
+                        <h3>1. Build Your Profile</h3>
+                        <p>Sign up and enter your major, completed credit hours, graduation year, technical skills with proficiency levels, and preferred roles.</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="service-item position-relative text-center p-4 border rounded h-100">
+                        <div class="icon mx-auto"><i class="bi bi-cpu"></i></div>
+                        <h3>2. Get Smart Matches</h3>
+                        <p>Our matching engine evaluates your profile to recommend ideal graduation project teammates and eligible internship opportunities.</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                    <div class="service-item position-relative text-center p-4 border rounded h-100">
+                        <div class="icon mx-auto"><i class="bi bi-send-check"></i></div>
+                        <h3>3. Connect & Apply</h3>
+                        <p>Send team invitations to recommended classmates or submit applications directly to internships where you meet the criteria.</p>
+                    </div>
+                </div>
+
+                <div class="col-lg-3 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                    <div class="service-item position-relative text-center p-4 border rounded h-100">
+                        <div class="icon mx-auto"><i class="bi bi-kanban"></i></div>
+                        <h3>4. Track Progress</h3>
+                        <p>Use your student dashboard to finalize your project team structure and monitor real-time updates on your internship applications.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Call To Action Section -->
+    <section id="call-to-action" class="call-to-action section dark-background">
+        <img src="~/assets/img/cta-bg.jpg" alt="Call to action background">
+
+        <div class="container">
+            <div class="row justify-content-center" data-aos="zoom-in" data-aos-delay="100">
+                <div class="col-xl-10">
+                    <div class="text-center">
+
+                        <h3>Ready to Build Your Team & Launch Your Career?</h3>
+
+                        <p>
+                            Join your university peers on UniPath today. Complete your academic profile in minutes and unlock personalized teammate and internship recommendations.
+                        </p>
+
+                        <div class="d-flex justify-content-center gap-3 mt-4 flex-wrap">
+                            <a asp-controller="Account" asp-action="Register"
+                               class="cta-btn">
+                                Create Student Account
+                            </a>
+
+                            <a asp-controller="Account" asp-action="Login"
+                               class="cta-btn"
+                               style="background: rgba(255,255,255,0.15);">
+                                Sign In to Dashboard
+                            </a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- Footer -->
+<footer id="footer" class="footer dark-background">
+
+    <div class="container footer-top">
+        <div class="row gy-4">
+
+            <div class="col-lg-5 col-md-6 footer-about">
+                <a asp-controller="Home" asp-action="Index"
+                   class="logo d-flex align-items-center">
+                    <span class="sitename">UniPath</span>
+                </a>
+
+                <p class="mt-3">
+                    Smart University Team Formation & Internship Matching Platform.
+                    Helping students connect, collaborate, and transition smoothly into the job market.
+                </p>
+
+                <div class="footer-contact pt-2">
+                    <p><strong>Email:</strong> <span>support@unipath.edu.jo</span></p>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-3 footer-links">
+                <h4>Public Pages</h4>
+                <ul>
+                    <li>
+                        <a asp-controller="Home" asp-action="Index">Landing Page</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Account" asp-action="Login">Student Login</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Account" asp-action="Register">Student Registration</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-lg-4 col-md-3 footer-links">
+                <h4>Student Portal Quick Links</h4>
+                <ul>
+                    <li>
+                        <a asp-controller="Student" asp-action="Dashboard">Student Dashboard</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Student" asp-action="Profile">My Academic Profile</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Team" asp-action="Formation">Team Formation</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Internships" asp-action="Index">Internship Opportunities</a>
+                    </li>
+                    <li>
+                        <a asp-controller="Student" asp-action="MyApplications">My Applications</a>
+                    </li>
+                </ul>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="container copyright text-center mt-4">
+        <p>
+            © <span>Copyright</span>
+            <strong class="px-1 sitename">UniPath</strong>
+            <span>All Rights Reserved - Graduation Project</span>
+        </p>
+    </div>
+
+</footer>
+
+<!-- Scroll Top -->
+<a href="#" id="scroll-top"
+   class="scroll-top d-flex align-items-center justify-content-center">
+    <i class="bi bi-arrow-up-short"></i>
+</a>
+
+<!-- Preloader -->
+<div id="preloader"></div>

@@ -1,0 +1,309 @@
+﻿@model UniPath.Models.ViewModels.StudentDashboardViewModel
+
+@{
+    ViewData["Title"] = "Student Dashboard";
+}
+
+<!-- Header / Navbar -->
+<header id="header" class="header d-flex align-items-center fixed-top bg-dark"
+        style="background-color: #0c1017 !important;">
+
+    <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+        <a asp-controller="Home" asp-action="Index" class="logo d-flex align-items-center">
+            <h1 class="sitename">UniPath</h1>
+        </a>
+
+        <nav id="navmenu" class="navmenu">
+            <ul>
+                <li>
+                    <a asp-controller="Student" asp-action="Dashboard" class="active">Dashboard</a>
+                </li>
+
+                <li>
+                    <a asp-controller="Student" asp-action="Profile">My Profile</a>
+                </li>
+
+                <li>
+                    <a asp-controller="Team" asp-action="Formation">Team Formation</a>
+                </li>
+
+                <li>
+                    <a asp-controller="Internships" asp-action="Index">Internships</a>
+                </li>
+
+                <li>
+                    <a asp-controller="Student" asp-action="MyApplications">My Applications</a>
+                </li>
+
+                <li class="ms-lg-3">
+                    <form asp-area="Identity"
+                          asp-page="/Account/Logout"
+                          asp-route-returnUrl="@Url.Action("Index", "Home")"
+                          method="post">
+
+                        <button type="submit" class="btn btn-outline-light btn-sm px-3 py-2">
+                            Logout
+                        </button>
+                    </form>
+                </li>
+            </ul>
+
+            <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+        </nav>
+
+    </div>
+</header>
+
+<main class="main" style="margin-top: 110px; padding-bottom: 60px;">
+
+    <div class="container">
+
+        <!-- Welcome & Student Information -->
+        <div class="row mb-4">
+            <div class="col-12">
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+
+                    <div class="row align-items-center">
+
+                        <div class="col-lg-8">
+
+                            <h2 class="fw-bold text-dark mb-1">
+                                Welcome back, @Model.StudentName! 👋
+                            </h2>
+
+                            <p class="text-muted mb-3">
+
+                                @Model.MajorName
+
+                                | Completed:
+                                @(Model.CompletedHours?.ToString() ?? "Not set")
+                                Credit Hours
+
+                                | Graduation Year:
+                                @(Model.GraduationYear?.ToString() ?? "Not set")
+
+                            </p>
+
+                            <div class="d-flex gap-2 flex-wrap">
+
+                                <a asp-controller="Team"
+                                   asp-action="Formation"
+                                   class="btn btn-primary btn-sm px-3">
+
+                                    <i class="bi bi-people me-1"></i>
+                                    Form Team
+                                </a>
+
+                                <a asp-controller="Internships"
+                                   asp-action="Index"
+                                   class="btn btn-outline-primary btn-sm px-3">
+
+                                    <i class="bi bi-briefcase me-1"></i>
+                                    Browse Internships
+                                </a>
+
+                                <a asp-controller="Student"
+                                   asp-action="Profile"
+                                   class="btn btn-outline-secondary btn-sm px-3">
+
+                                    <i class="bi bi-person-gear me-1"></i>
+                                    Edit Profile
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                        <div class="col-lg-4 mt-3 mt-lg-0">
+
+                            <div class="p-3 border rounded-3 bg-light">
+
+                                <div class="d-flex align-items-center mb-2">
+
+                                    <i class="bi bi-person-check fs-3 text-primary me-2"></i>
+
+                                    <span class="fw-bold text-dark">
+                                        Student Profile
+                                    </span>
+
+                                </div>
+
+                                <p class="text-muted small mb-0">
+                                    Your basic student information is connected
+                                    to your UniPath account.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Dashboard Statistics -->
+        <div class="row g-4 mb-4">
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-primary border-4">
+
+                    <div class="d-flex align-items-center">
+
+                        <div class="fs-1 text-primary me-3">
+                            <i class="bi bi-people"></i>
+                        </div>
+
+                        <div>
+                            <h6 class="text-muted mb-1">Team Status</h6>
+                            <h5 class="fw-bold mb-0">Not assigned yet</h5>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-success border-4">
+
+                    <div class="d-flex align-items-center">
+
+                        <div class="fs-1 text-success me-3">
+                            <i class="bi bi-file-earmark-text"></i>
+                        </div>
+
+                        <div>
+                            <h6 class="text-muted mb-1">Internship Applications</h6>
+                            <h5 class="fw-bold mb-0">Not available yet</h5>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm rounded-4 p-3 bg-white border-start border-warning border-4">
+
+                    <div class="d-flex align-items-center">
+
+                        <div class="fs-1 text-warning me-3">
+                            <i class="bi bi-star"></i>
+                        </div>
+
+                        <div>
+                            <h6 class="text-muted mb-1">Skill Match Rating</h6>
+                            <h5 class="fw-bold mb-0">Not calculated yet</h5>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Recommendations -->
+        <div class="row g-4">
+
+            <!-- Recommended Teammates -->
+            <div class="col-lg-6">
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-people text-primary me-2"></i>
+                            Recommended Teammates
+                        </h5>
+
+                        <a asp-controller="Team"
+                           asp-action="Formation"
+                           class="small text-decoration-none">
+                            View All
+                        </a>
+
+                    </div>
+
+                    <div class="text-center py-4">
+
+                        <i class="bi bi-people fs-1 text-muted"></i>
+
+                        <p class="text-muted mt-3 mb-1">
+                            No teammate recommendations available yet.
+                        </p>
+
+                        <small class="text-muted">
+                            Recommendations will appear here when team matching is implemented.
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Recommended Internships -->
+            <div class="col-lg-6">
+
+                <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white">
+
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+
+                        <h5 class="fw-bold mb-0">
+                            <i class="bi bi-briefcase text-primary me-2"></i>
+                            Recommended Internships
+                        </h5>
+
+                        <a asp-controller="Internships"
+                           asp-action="Index"
+                           class="small text-decoration-none">
+                            View All
+                        </a>
+
+                    </div>
+
+                    <div class="text-center py-4">
+
+                        <i class="bi bi-briefcase fs-1 text-muted"></i>
+
+                        <p class="text-muted mt-3 mb-1">
+                            No internship recommendations available yet.
+                        </p>
+
+                        <small class="text-muted">
+                            Suitable internships will appear here when matching is implemented.
+                        </small>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</main>
+
+<!-- Footer -->
+<footer id="footer" class="footer dark-background mt-auto">
+
+    <div class="container copyright text-center mt-4">
+
+        <p>
+            © <span>Copyright</span>
+            <strong class="px-1 sitename">UniPath</strong>
+            <span>All Rights Reserved</span>
+        </p>
+
+    </div>
+
+</footer>

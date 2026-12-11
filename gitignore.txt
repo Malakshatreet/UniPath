@@ -1,0 +1,28 @@
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+
+# User-specific settings
+*.rsuser
+
+# Local configuration and secrets
+appsettings.Development.json
+secrets.json
+
+# Logs
+*.log
+
+# Operating system
+.DS_Store
+Thumbs.db
+

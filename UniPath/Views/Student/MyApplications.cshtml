@@ -1,0 +1,167 @@
+﻿@model IEnumerable<UniPath.Models.InternshipApplication>
+
+@{
+    ViewData["Title"] = "My Applications";
+}
+
+<main class="main" style="margin-top: 110px; padding-bottom: 60px;">
+
+    <div class="container">
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+                    <div>
+                        <h2 class="fw-bold text-dark mb-1">
+                            My Internship Applications
+                        </h2>
+                        <p class="text-muted mb-0">
+                            Track the review status of your submitted internship applications.
+                        </p>
+                    </div>
+
+                    <a asp-controller="Internships"
+                       asp-action="Index"
+                       class="btn btn-primary btn-sm px-3">
+                        <i class="bi bi-search me-1"></i>
+                        Browse More Internships
+                    </a>
+
+                </div>
+            </div>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show">
+                @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show">
+                @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+
+                    <i class="bi bi-file-earmark-text text-muted"
+                       style="font-size: 55px;"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        No Applications Yet
+                    </h5>
+
+                    <p class="text-muted">
+                        You haven't applied for any internship opportunities yet.
+                    </p>
+
+                    <a asp-controller="Internships"
+                       asp-action="Index"
+                       class="btn btn-primary mt-2">
+                        Explore Internships
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="py-3">Company & Position</th>
+                                <th class="py-3">Applied Date</th>
+                                <th class="py-3">Location</th>
+                                <th class="py-3">Status</th>
+                                <th class="py-3 text-end">Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var application in Model)
+                            {
+                                var status = application.Status?.Trim().ToLower() ?? "pending";
+
+                                var badgeClass = status switch
+                                {
+                                    "accepted" => "bg-success-subtle text-success border border-success-subtle",
+                                    "rejected" => "bg-danger-subtle text-danger border border-danger-subtle",
+                                    _ => "bg-warning-subtle text-warning border border-warning-subtle"
+                                };
+
+                                var statusText = status switch
+                                {
+                                    "accepted" => "Accepted",
+                                    "rejected" => "Rejected",
+                                    _ => "Pending Review"
+                                };
+
+                                <tr>
+                                    <td class="py-3">
+                                        <h6 class="fw-bold mb-1">
+                                            @application.Internship.Title
+                                        </h6>
+
+                                        <small class="text-muted">
+                                            @application.Internship.Company.Name
+                                        </small>
+                                    </td>
+
+                                    <td class="py-3 text-muted">
+                                        @application.AppliedAt.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td class="py-3 text-muted">
+                                        @(application.Internship.Location
+                                                                        ?? application.Internship.Company.Location
+                                                                        ?? "Not specified")
+                            </td>
+
+                                    <td class="py-3">
+                                        <span class="badge @badgeClass px-2 py-2">
+                                            @statusText
+                                        </span>
+                                    </td>
+
+                                    <td class="py-3 text-end">
+                                        <a asp-controller="Internships"
+                                           asp-action="Details"
+                                           asp-route-id="@application.InternshipId"
+                                           class="btn btn-sm btn-outline-primary">
+                                            View Details
+                                        </a>
+                                    </td>
+                                </tr>
+                                                }
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+</main>
