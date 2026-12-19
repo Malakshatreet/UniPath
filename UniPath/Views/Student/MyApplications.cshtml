@@ -2,49 +2,49 @@
 
 @{
     ViewData["Title"] = "My Applications";
+
+    var applications = Model?.ToList() ?? new List<UniPath.Models.InternshipApplication>();
 }
 
-<main class="main" style="margin-top: 110px; padding-bottom: 60px;">
+<main class="main page-main">
 
     <div class="container">
 
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <!-- Page Title -->
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
 
-                    <div>
-                        <h2 class="fw-bold text-dark mb-1">
-                            My Internship Applications
-                        </h2>
-                        <p class="text-muted mb-0">
-                            Track the review status of your submitted internship applications.
-                        </p>
-                    </div>
+            <div>
+                <h2 class="fw-bold text-dark mb-1">
+                    My Internship Applications
+                </h2>
 
-                    <a asp-controller="Internships"
-                       asp-action="Index"
-                       class="btn btn-primary btn-sm px-3">
-                        <i class="bi bi-search me-1"></i>
-                        Browse More Internships
-                    </a>
-
-                </div>
+                <p class="text-muted mb-0">
+                    Track the review status of your submitted internship applications.
+                </p>
             </div>
+
+            <a asp-controller="Internships"
+               asp-action="Index"
+               class="btn btn-primary btn-sm px-3">
+
+                <i class="bi bi-search me-1"></i>
+                Browse More Internships
+
+            </a>
+
         </div>
 
-        @if (TempData["SuccessMessage"] != null)
+        <!-- Notifications -->
+        @if (TempData["Success"] != null ||
+                TempData["SuccessMessage"] != null)
         {
             <div class="alert alert-success alert-dismissible fade show">
-                @TempData["SuccessMessage"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-            </div>
-        }
+                @(TempData["Success"] ?? TempData["SuccessMessage"])
 
-        @if (TempData["Success"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show">
-                @TempData["Success"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
             </div>
         }
 
@@ -52,20 +52,245 @@
         {
             <div class="alert alert-danger alert-dismissible fade show">
                 @TempData["Error"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
             </div>
         }
 
-        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+        <div class="up-card p-3 p-md-4">
 
-            @if (Model == null || !Model.Any())
+            @if (applications.Any())
             {
-                <div class="text-center py-5">
+                <!-- Status Filters -->
+                <ul class="nav status-tabs gap-2 mb-3"
+                    id="statusTabs">
 
-                    <i class="bi bi-file-earmark-text text-muted"
+                    <li class="nav-item">
+                        <button class="nav-link active"
+                                data-status="all"
+                                type="button">
+
+                            All
+                            <span class="badge bg-light text-dark ms-1"
+                                  data-count="all">0</span>
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link"
+                                data-status="pending"
+                                type="button">
+
+                            Pending
+                            <span class="badge bg-light text-dark ms-1"
+                                  data-count="pending">0</span>
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link"
+                                data-status="accepted"
+                                type="button">
+
+                            Accepted
+                            <span class="badge bg-light text-dark ms-1"
+                                  data-count="accepted">0</span>
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link"
+                                data-status="rejected"
+                                type="button">
+
+                            Rejected
+                            <span class="badge bg-light text-dark ms-1"
+                                  data-count="rejected">0</span>
+                        </button>
+                    </li>
+
+                    <li class="nav-item">
+                        <button class="nav-link"
+                                data-status="withdrawn"
+                                type="button">
+
+                            Withdrawn
+                            <span class="badge bg-light text-dark ms-1"
+                                  data-count="withdrawn">0</span>
+                        </button>
+                    </li>
+
+                </ul>
+
+                <!-- Applications Table -->
+                <div class="table-responsive" id="appsTableWrap">
+
+                    <table class="table align-middle mb-0">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th class="py-3">Company &amp; Position</th>
+                                <th class="py-3">Applied Date</th>
+                                <th class="py-3 d-none d-md-table-cell">Location</th>
+                                <th class="py-3">Status</th>
+                                <th class="py-3 text-end">Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="appsBody">
+
+                            @foreach (var application in applications)
+                            {
+                                var status = application.Status?.Trim().ToLower() ?? "pending";
+
+                                var badgeClass = status switch
+                                {
+                                    "accepted" => "bg-success-subtle text-success border border-success-subtle",
+                                    "rejected" => "bg-danger-subtle text-danger border border-danger-subtle",
+                                    "withdrawn" => "bg-secondary-subtle text-secondary border border-secondary-subtle",
+                                    _ => "bg-warning-subtle text-warning-emphasis border border-warning-subtle"
+                                };
+
+                                var statusText = status switch
+                                {
+                                    "accepted" => "Accepted",
+                                    "rejected" => "Rejected",
+                                    "withdrawn" => "Withdrawn",
+                                    _ => "Pending Review"
+                                };
+
+                                var location =
+                                application.Internship?.Location
+                                ?? application.Internship?.Company?.Location
+                                ?? "Not specified";
+
+                                <tr data-status="@status"
+                                    data-title="@application.Internship?.Title"
+                                    data-company="@application.Internship?.Company?.Name"
+                                    data-date="@application.AppliedAt.ToString("dd MMM yyyy")"
+                                    data-location="@location"
+                                    data-note="@application.CoverNote">
+
+                                    <!-- Company & Position -->
+                                    <td class="py-3">
+
+                                        <h6 class="fw-bold mb-0">
+                                            @application.Internship?.Title
+                                        </h6>
+
+                                        <small class="text-muted">
+                                            @application.Internship?.Company?.Name
+                                        </small>
+
+                                    </td>
+
+                                    <!-- Applied Date -->
+                                    <td class="py-3 text-muted">
+                                        @application.AppliedAt.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <!-- Location -->
+                                    <td class="py-3 text-muted d-none d-md-table-cell">
+                                        @location
+                                    </td>
+
+                                    <!-- Status -->
+                                    <td class="py-3">
+
+                                        <span class="badge @badgeClass px-2 py-1">
+                                            @statusText
+                                        </span>
+
+                                    </td>
+
+                                    <!-- Actions -->
+                                    <td class="py-3 text-end text-nowrap">
+
+                                        <button type="button"
+                                                class="btn btn-sm btn-outline-primary"
+                                                data-action="details">
+
+                                            Details
+
+                                        </button>
+
+                                        @if (status == "pending")
+                                        {
+                                            <form asp-controller="Internships"
+                                                  asp-action="WithdrawApplication"
+                                                  method="post"
+                                                  class="d-inline withdraw-form">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="id"
+                                                       value="@application.Id" />
+
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-danger"
+                                                        data-action="withdraw">
+
+                                                    <i class="bi bi-x-lg"></i>
+
+                                                    <span class="d-none d-lg-inline ms-1">
+                                                        Withdraw
+                                                    </span>
+
+                                                </button>
+
+                                            </form>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- Empty Filter State -->
+                <div class="empty-state text-center py-5"
+                     id="appsEmpty"
+                     hidden>
+
+                    <i class="bi bi-inbox"
+                       style="font-size: 45px;"></i>
+
+                    <h5 class="fw-bold text-dark mt-3">
+                        No applications here
+                    </h5>
+
+                    <p class="mb-3 text-muted">
+                        You don't have any applications with this status yet.
+                    </p>
+
+                    <a asp-controller="Internships"
+                       asp-action="Index"
+                       class="btn btn-primary btn-sm px-4">
+
+                        Browse Internships
+
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <!-- No Applications -->
+                <div class="empty-state text-center py-5">
+
+                    <i class="bi bi-inbox"
                        style="font-size: 55px;"></i>
 
-                    <h5 class="fw-bold mt-3">
+                    <h5 class="fw-bold text-dark mt-3">
                         No Applications Yet
                     </h5>
 
@@ -75,87 +300,11 @@
 
                     <a asp-controller="Internships"
                        asp-action="Index"
-                       class="btn btn-primary mt-2">
-                        Explore Internships
+                       class="btn btn-primary btn-sm px-4">
+
+                        Browse Internships
+
                     </a>
-
-                </div>
-            }
-            else
-            {
-                <div class="table-responsive">
-
-                    <table class="table align-middle mb-0">
-
-                        <thead class="table-light">
-                            <tr>
-                                <th class="py-3">Company & Position</th>
-                                <th class="py-3">Applied Date</th>
-                                <th class="py-3">Location</th>
-                                <th class="py-3">Status</th>
-                                <th class="py-3 text-end">Action</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach (var application in Model)
-                            {
-                                var status = application.Status?.Trim().ToLower() ?? "pending";
-
-                                var badgeClass = status switch
-                                {
-                                    "accepted" => "bg-success-subtle text-success border border-success-subtle",
-                                    "rejected" => "bg-danger-subtle text-danger border border-danger-subtle",
-                                    _ => "bg-warning-subtle text-warning border border-warning-subtle"
-                                };
-
-                                var statusText = status switch
-                                {
-                                    "accepted" => "Accepted",
-                                    "rejected" => "Rejected",
-                                    _ => "Pending Review"
-                                };
-
-                                <tr>
-                                    <td class="py-3">
-                                        <h6 class="fw-bold mb-1">
-                                            @application.Internship.Title
-                                        </h6>
-
-                                        <small class="text-muted">
-                                            @application.Internship.Company.Name
-                                        </small>
-                                    </td>
-
-                                    <td class="py-3 text-muted">
-                                        @application.AppliedAt.ToString("dd MMM yyyy")
-                                    </td>
-
-                                    <td class="py-3 text-muted">
-                                        @(application.Internship.Location
-                                                                        ?? application.Internship.Company.Location
-                                                                        ?? "Not specified")
-                            </td>
-
-                                    <td class="py-3">
-                                        <span class="badge @badgeClass px-2 py-2">
-                                            @statusText
-                                        </span>
-                                    </td>
-
-                                    <td class="py-3 text-end">
-                                        <a asp-controller="Internships"
-                                           asp-action="Details"
-                                           asp-route-id="@application.InternshipId"
-                                           class="btn btn-sm btn-outline-primary">
-                                            View Details
-                                        </a>
-                                    </td>
-                                </tr>
-                                                }
-                        </tbody>
-
-                    </table>
 
                 </div>
             }
@@ -165,3 +314,314 @@
     </div>
 
 </main>
+
+
+<!-- Application Details Modal -->
+<div class="modal fade"
+     id="detailsModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content rounded-4 border-0">
+
+            <div class="modal-header border-0">
+
+                <h5 class="modal-title fw-bold">
+                    Application Details
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <h6 class="fw-bold mb-0" id="dTitle"></h6>
+
+                <p class="text-muted small mb-3" id="dCompany"></p>
+
+                <ul class="list-unstyled small mb-3">
+
+                    <li class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Applied on</span>
+                        <strong id="dDate"></strong>
+                    </li>
+
+                    <li class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Location</span>
+                        <strong id="dLocation"></strong>
+                    </li>
+
+                    <li class="d-flex justify-content-between">
+                        <span class="text-muted">Status</span>
+                        <strong id="dStatus"></strong>
+                    </li>
+
+                </ul>
+
+                <div class="p-3 bg-light rounded-3 small"
+                     id="dNote">
+                </div>
+
+            </div>
+
+            <div class="modal-footer border-0">
+
+                <button type="button"
+                        class="btn btn-secondary btn-sm"
+                        data-bs-dismiss="modal">
+
+                    Close
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Withdraw Confirmation Modal -->
+<div class="modal fade"
+     id="withdrawModal"
+     tabindex="-1"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+
+        <div class="modal-content rounded-4 border-0">
+
+            <div class="modal-header border-0">
+
+                <h5 class="modal-title fw-bold text-danger">
+
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Withdraw Application
+
+                </h5>
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal">
+                </button>
+
+            </div>
+
+            <div class="modal-body">
+
+                <p class="mb-0">
+                    Are you sure you want to withdraw your application for
+                    <strong id="wTitle"></strong>?
+                    This action cannot be undone.
+                </p>
+
+            </div>
+
+            <div class="modal-footer border-0">
+
+                <button type="button"
+                        class="btn btn-secondary btn-sm"
+                        data-bs-dismiss="modal">
+
+                    Keep Application
+
+                </button>
+
+                <button type="button"
+                        class="btn btn-danger btn-sm"
+                        id="confirmWithdraw">
+
+                    Yes, Withdraw
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // Elements
+            const rows = document.querySelectorAll("#appsBody tr");
+            const tabs = document.querySelectorAll("#statusTabs button");
+            const tableWrap = document.getElementById("appsTableWrap");
+            const emptyState = document.getElementById("appsEmpty");
+
+            let selectedForm = null;
+
+            // =========================
+            // Status Counts
+            // =========================
+
+            const counts = {
+                all: rows.length,
+                pending: 0,
+                accepted: 0,
+                rejected: 0,
+                withdrawn: 0
+            };
+
+            rows.forEach(row => {
+                const status = row.dataset.status;
+
+                if (counts[status] !== undefined) {
+                    counts[status]++;
+                }
+            });
+
+            Object.keys(counts).forEach(status => {
+                const badge = document.querySelector(
+                    `[data-count="${status}"]`
+                );
+
+                if (badge) {
+                    badge.textContent = counts[status];
+                }
+            });
+
+            // =========================
+            // Filter Applications
+            // =========================
+
+            tabs.forEach(tab => {
+
+                tab.addEventListener("click", function () {
+
+                    const selectedStatus = this.dataset.status;
+
+                    tabs.forEach(t => t.classList.remove("active"));
+
+                    this.classList.add("active");
+
+                    let visibleCount = 0;
+
+                    rows.forEach(row => {
+
+                        const matches =
+                            selectedStatus === "all" ||
+                            row.dataset.status === selectedStatus;
+
+                        row.style.display = matches ? "" : "none";
+
+                        if (matches) {
+                            visibleCount++;
+                        }
+
+                    });
+
+                    if (tableWrap) {
+                        tableWrap.hidden = visibleCount === 0;
+                    }
+
+                    if (emptyState) {
+                        emptyState.hidden = visibleCount !== 0;
+                    }
+
+                });
+
+            });
+
+            // =========================
+            // Application Details
+            // =========================
+
+            const detailsModalElement =
+                document.getElementById("detailsModal");
+
+            const detailsModal =
+                new bootstrap.Modal(detailsModalElement);
+
+            rows.forEach(row => {
+
+                const detailsButton =
+                    row.querySelector('[data-action="details"]');
+
+                if (!detailsButton) return;
+
+                detailsButton.addEventListener("click", function () {
+
+                    document.getElementById("dTitle").textContent =
+                        row.dataset.title || "Not specified";
+
+                    document.getElementById("dCompany").textContent =
+                        row.dataset.company || "Unknown Company";
+
+                    document.getElementById("dDate").textContent =
+                        row.dataset.date || "Not specified";
+
+                    document.getElementById("dLocation").textContent =
+                        row.dataset.location || "Not specified";
+
+                    document.getElementById("dStatus").textContent =
+                        row.dataset.status;
+
+                    document.getElementById("dNote").textContent =
+                        row.dataset.note || "No additional notes provided.";
+
+                    detailsModal.show();
+
+                });
+
+            });
+
+            // =========================
+            // Withdraw Confirmation
+            // =========================
+
+            const withdrawModalElement =
+                document.getElementById("withdrawModal");
+
+            const withdrawModal =
+                new bootstrap.Modal(withdrawModalElement);
+
+            rows.forEach(row => {
+
+                const withdrawButton =
+                    row.querySelector('[data-action="withdraw"]');
+
+                if (!withdrawButton) return;
+
+                withdrawButton.addEventListener("click", function () {
+
+                    selectedForm = withdrawButton.closest("form");
+
+                    document.getElementById("wTitle").textContent =
+                        row.dataset.title || "this internship";
+
+                    withdrawModal.show();
+
+                });
+
+            });
+
+            document.getElementById("confirmWithdraw")
+                .addEventListener("click", function () {
+
+                    if (selectedForm) {
+                        selectedForm.submit();
+                    }
+
+                });
+
+        });
+
+    </script>
+
+}

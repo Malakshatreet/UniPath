@@ -248,7 +248,7 @@ namespace UniPath.Controllers
                 .ToListAsync();
 
 
-            return View(model);
+            return View("~/Views/Admin/Dashboard.cshtml", model);
         }
     }
 }

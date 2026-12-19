@@ -24,92 +24,105 @@ namespace UniPath.Controllers
             _userManager = userManager;
         }
 
-        // =====================================
-        // Internship Index
-        // =====================================
-
+        // GET: Internships
         [HttpGet]
         public async Task<IActionResult> Index(
             string? search,
             int? majorId,
+            string? location,
             string? eligibility)
         {
-            var user = await _userManager.GetUserAsync(User);
+            // Get current student
+            var student = await _userManager.GetUserAsync(User);
 
-            if (user == null)
+            if (student == null)
                 return Challenge();
 
-            int completedHours = user.CompletedHours ?? 0;
+            int completedHours = student.CompletedHours ?? 0;
+            int? studentMajorId = student.MajorId;
 
-            var internships = await _context.Internships
-                .AsNoTracking()
+            // Base query
+            var query = _context.Internships
                 .Include(i => i.Company)
                 .Include(i => i.Requirements)
                     .ThenInclude(r => r.Major)
                 .Include(i => i.InternshipSkills)
                     .ThenInclude(s => s.Skill)
-                .Where(i =>
-                    i.Status == "Open" &&
-                    (i.Deadline == null ||
-                     i.Deadline >= DateTime.Today))
-                .ToListAsync();
+                .AsQueryable();
 
-            // Search
+            // Search by title, company or skills
             if (!string.IsNullOrWhiteSpace(search))
             {
-                string term = search.Trim().ToLower();
-
-                internships = internships.Where(i =>
-                    i.Title.ToLower().Contains(term) ||
-                    (i.Description != null &&
-                     i.Description.ToLower().Contains(term)) ||
-                    (i.Company.Name != null &&
-                     i.Company.Name.ToLower().Contains(term)) ||
+                query = query.Where(i =>
+                    i.Title.Contains(search) ||
+                    (i.Company != null &&
+                     i.Company.Name.Contains(search)) ||
                     i.InternshipSkills.Any(s =>
-                        s.Skill.Name.ToLower().Contains(term))
-                ).ToList();
+                        s.Skill != null &&
+                        s.Skill.Name.Contains(search)));
             }
 
-            // Filter by Major
+            // Filter by major
             if (majorId.HasValue)
             {
-                internships = internships
-                    .Where(i => i.Requirements.Any(
-                        r => r.MajorId == majorId.Value))
-                    .ToList();
+                query = query.Where(i =>
+                    i.Requirements.Any(r =>
+                        r.MajorId == majorId.Value));
             }
 
-            // Build Internship Cards
-            var cards = internships.Select(i =>
+            // Filter by location
+            if (!string.IsNullOrWhiteSpace(location))
             {
-                var matchingRequirement = i.Requirements
-                    .Where(r => r.MajorId == user.MajorId)
-                    .OrderBy(r => r.MinimumCompletedHours)
-                    .FirstOrDefault();
+                query = query.Where(i =>
+                    i.Company != null &&
+                    i.Company.Location == location);
+            }
 
-                bool hasRequirement = matchingRequirement != null;
+            // Filter by eligibility
+            if (eligibility == "eligible")
+            {
+                query = query.Where(i =>
+                    i.Requirements.Any(r =>
+                        r.MajorId == studentMajorId &&
+                        r.MinimumCompletedHours <= completedHours));
+            }
+            else if (eligibility == "noteligible")
+            {
+                query = query.Where(i =>
+                    !i.Requirements.Any(r =>
+                        r.MajorId == studentMajorId &&
+                        r.MinimumCompletedHours <= completedHours));
+            }
 
-                bool isEligible = hasRequirement &&
-                    completedHours >=
-                    matchingRequirement!.MinimumCompletedHours;
+            // Get filtered internships
+            var internships = await query.ToListAsync();
+
+            // Map database records to cards
+            var internshipCards = internships.Select(i =>
+            {
+                var requirement = i.Requirements
+                    .FirstOrDefault(r => r.MajorId == studentMajorId);
+
+                bool isEligible =
+                    requirement != null &&
+                    completedHours >= requirement.MinimumCompletedHours;
 
                 string eligibilityMessage;
 
-                if (!hasRequirement)
+                if (requirement == null)
                 {
-                    eligibilityMessage = "Your major is not listed";
+                    eligibilityMessage =
+                        "Your major is not currently accepted for this internship.";
                 }
                 else if (isEligible)
                 {
-                    eligibilityMessage = "You meet the requirements";
+                    eligibilityMessage =
+                        "You meet the academic requirements for this internship.";
                 }
                 else
                 {
-                    int required =
-                        matchingRequirement!.MinimumCompletedHours;
-
                     eligibilityMessage =
-                        $"Requires {required} hours. You have {completedHours}";
+                        $"You need {requirement.MinimumCompletedHours - completedHours} more completed hours.";
                 }
 
                 return new InternshipCardViewModel
@@ -117,25 +130,25 @@ namespace UniPath.Controllers
                     Id = i.Id,
                     Title = i.Title,
                     Description = i.Description,
-                    CompanyName = i.Company.Name,
-                    CompanyLocation = i.Company.Location,
-                    Location = i.Location,
+
+                    CompanyName = i.Company?.Name ?? "Unknown Company",
+                    CompanyLocation = i.Company?.Location,
+                    Location = i.Company?.Location,
+
                     Deadline = i.Deadline,
 
                     Skills = i.InternshipSkills
                         .Where(s => s.Skill != null)
-                        .Select(s => s.Skill.Name)
-                        .Distinct()
+                        .Select(s => s.Skill!.Name)
                         .ToList(),
 
                     AcceptedMajors = i.Requirements
                         .Where(r => r.Major != null)
-                        .Select(r => r.Major.Name)
+                        .Select(r => r.Major!.Name)
                         .Distinct()
                         .ToList(),
 
-                    MinimumHours =
-                        matchingRequirement?.MinimumCompletedHours,
+                    MinimumHours = requirement?.MinimumCompletedHours,
 
                     IsEligible = isEligible,
 
@@ -143,60 +156,62 @@ namespace UniPath.Controllers
                 };
             }).ToList();
 
-            // Filter by Eligibility
-            if (eligibility == "eligible")
-            {
-                cards = cards
-                    .Where(x => x.IsEligible)
-                    .ToList();
-            }
-            else if (eligibility == "noteligible")
-            {
-                cards = cards
-                    .Where(x => !x.IsEligible)
-                    .ToList();
-            }
+            // Get majors dynamically
+            var majors = await _context.Majors
+                .OrderBy(m => m.Name)
+                .Select(m => new SelectListItem
+                {
+                    Value = m.Id.ToString(),
+                    Text = m.Name
+                })
+                .ToListAsync();
 
-            // Build Index ViewModel
-            var model = new InternshipIndexViewModel
-            {
-                Internships = cards,
+            // Get locations dynamically from companies
+            var locations = await _context.Companies
+                .Where(c => c.Location != null && c.Location != "")
+                .Select(c => c.Location!)
+                .Distinct()
+                .OrderBy(l => l)
+                .ToListAsync();
 
-                Majors = await _context.Majors
-                    .AsNoTracking()
-                    .OrderBy(m => m.Name)
-                    .Select(m => new SelectListItem
-                    {
-                        Value = m.Id.ToString(),
-                        Text = m.Name
-                    })
-                    .ToListAsync(),
+            var locationItems = locations.Select(l =>
+                new SelectListItem
+                {
+                    Value = l,
+                    Text = l
+                }).ToList();
+
+            // Build page ViewModel
+            var viewModel = new InternshipIndexViewModel
+            {
+                Internships = internshipCards,
+                Majors = majors,
+                Locations = locationItems,
 
                 SearchTerm = search,
                 SelectedMajorId = majorId,
+                SelectedLocation = location,
                 EligibilityFilter = eligibility ?? "all",
 
-                StudentMajorId = user.MajorId,
+                StudentMajorId = studentMajorId,
                 StudentCompletedHours = completedHours
             };
 
-            return View(model);
+            return View(viewModel);
         }
 
-        // =====================================
-        // Internship Details
-        // =====================================
-
+        // GET: Internships/Details/5
         [HttpGet]
         public async Task<IActionResult> Details(int id)
         {
+            // Get current student
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null)
                 return Challenge();
 
+            // Get internship with related data
             var internship = await _context.Internships
-                .AsNoTracking()
                 .Include(i => i.Company)
                 .Include(i => i.Requirements)
                     .ThenInclude(r => r.Major)
@@ -207,129 +222,104 @@ namespace UniPath.Controllers
             if (internship == null)
                 return NotFound();
 
-            // Student Skills
-            var studentSkills = await _context.StudentSkills
-                .AsNoTracking()
-                .Where(s => s.StudentId == user.Id)
-                .ToListAsync();
+            // Get student academic information
+            int? studentMajorId = user.MajorId;
+            int completedHours = user.CompletedHours ?? 0;
 
-            // Student Major
-            string? majorName = null;
+            // Get student's major name
+            string? studentMajorName = null;
 
-            if (user.MajorId.HasValue)
+            if (studentMajorId.HasValue)
             {
-                majorName = await _context.Majors
-                    .AsNoTracking()
-                    .Where(m => m.Id == user.MajorId.Value)
+                studentMajorName = await _context.Majors
+                    .Where(m => m.Id == studentMajorId.Value)
                     .Select(m => m.Name)
                     .FirstOrDefaultAsync();
             }
 
-            // Academic Eligibility
-            var matchingRequirement = internship.Requirements
-                .FirstOrDefault(r => r.MajorId == user.MajorId);
-
-            bool isEligible;
-            string eligibilityMessage;
-
-            if (internship.Requirements.Count == 0)
-            {
-                isEligible = true;
-                eligibilityMessage =
-                    "No specific academic requirements";
-            }
-            else if (matchingRequirement == null)
-            {
-                isEligible = false;
-                eligibilityMessage =
-                    "Your major is not listed for this internship";
-            }
-            else if ((user.CompletedHours ?? 0) <
-                     matchingRequirement.MinimumCompletedHours)
-            {
-                isEligible = false;
-
-                eligibilityMessage =
-                    $"You need {matchingRequirement.MinimumCompletedHours} " +
-                    $"completed hours. You currently have " +
-                    $"{user.CompletedHours ?? 0}.";
-            }
-            else
-            {
-                isEligible = true;
-                eligibilityMessage =
-                    "You meet the academic requirements";
-            }
-
-            // AI Recommendation
-            var recommendation = await _context.InternshipRecommendations
-                .AsNoTracking()
-                .FirstOrDefaultAsync(r =>
-                    r.InternshipId == id &&
-                    r.StudentId == user.Id);
-
-            // Already Applied
-            bool hasApplied = await _context.InternshipApplications
+            // Check if student already applied
+            var hasApplied = await _context.InternshipApplications
                 .AnyAsync(a =>
                     a.InternshipId == id &&
                     a.StudentId == user.Id);
 
+            // Find academic requirement for student's major
+            var requirement = internship.Requirements
+                .FirstOrDefault(r => r.MajorId == studentMajorId);
+
+            // Check eligibility
+            bool isEligible =
+                requirement != null &&
+                completedHours >= requirement.MinimumCompletedHours;
+
+            // Build eligibility message
+            string eligibilityMessage;
+
+            if (requirement == null)
+            {
+                eligibilityMessage =
+                    "Your major is not currently accepted for this internship.";
+            }
+            else if (isEligible)
+            {
+                eligibilityMessage =
+                    "You meet the academic requirements for this internship.";
+            }
+            else
+            {
+                int remainingHours =
+                    requirement.MinimumCompletedHours - completedHours;
+
+                eligibilityMessage =
+                    $"You need {remainingHours} more completed hours.";
+            }
+
+            // Pass student major ID to ViewBag
+            ViewBag.StudentMajorId = studentMajorId;
+
             // Build ViewModel
-            var model = new InternshipDetailsViewModel
+            var viewModel = new InternshipDetailsViewModel
             {
                 Internship = internship,
 
-                StudentName =
-                    user.FullName ?? user.UserName ?? "",
+                StudentName = user.FullName ?? user.UserName ?? "",
 
-                StudentMajorName = majorName,
+                StudentMajorName = studentMajorName,
 
-                CompletedHours = user.CompletedHours ?? 0,
-
-                IsEligible = isEligible,
-
-                EligibilityMessage = eligibilityMessage,
+                CompletedHours = completedHours,
 
                 MinimumRequiredHours =
-                    matchingRequirement?.MinimumCompletedHours,
-
-                MatchScore = recommendation?.MatchScore,
-
-                RecommendationExplanation =
-                    recommendation?.Explanation,
+                    requirement?.MinimumCompletedHours,
 
                 HasApplied = hasApplied,
 
-                StudentSkillIds = studentSkills
-                    .Select(s => s.SkillId)
-                    .Distinct()
-                    .ToList(),
+                IsEligible = isEligible,
 
-                StudentSkillLevels = studentSkills
-                    .GroupBy(s => s.SkillId)
-                    .ToDictionary(
-                        g => g.Key,
-                        g => g.First().Level
-                    )
+                EligibilityMessage = eligibilityMessage
             };
 
-            ViewBag.StudentMajorId = user.MajorId;
-
-            return View(model);
+            return View(viewModel);
         }
 
-        // =====================================
-        // Apply for Internship
-        // =====================================
-
+        // POST: Internships/Apply/5
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Apply(int id)
+        public async Task<IActionResult> Apply(
+            int id,
+            string? coverNote)
         {
             var user = await _userManager.GetUserAsync(User);
 
             if (user == null)
                 return Challenge();
+
+            if (string.IsNullOrWhiteSpace(coverNote))
+            {
+                TempData["Error"] =
+                    "Please write a cover note before applying.";
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
 
             var internship = await _context.Internships
                 .Include(i => i.Requirements)
@@ -338,19 +328,30 @@ namespace UniPath.Controllers
             if (internship == null)
                 return NotFound();
 
-            // Check availability
-            if (internship.Status != "Open" ||
-                (internship.Deadline.HasValue &&
-                 internship.Deadline.Value.Date < DateTime.Today))
+            // Check internship status
+            if (!string.Equals(
+                internship.Status?.Trim(),
+                "Open",
+                StringComparison.OrdinalIgnoreCase))
             {
                 TempData["Error"] =
-                    "This internship is no longer available.";
+                    "This internship is not currently open.";
 
-                return RedirectToAction("Details", new { id });
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            // Check deadline
+            if (internship.Deadline.HasValue &&
+                internship.Deadline.Value.Date < DateTime.Today)
+            {
+                TempData["Error"] =
+                    "The application deadline has passed.";
+
+                return RedirectToAction(nameof(Details), new { id });
             }
 
             // Check duplicate application
-            bool alreadyApplied = await _context.InternshipApplications
+            var alreadyApplied = await _context.InternshipApplications
                 .AnyAsync(a =>
                     a.InternshipId == id &&
                     a.StudentId == user.Id);
@@ -360,24 +361,20 @@ namespace UniPath.Controllers
                 TempData["Error"] =
                     "You have already applied for this internship.";
 
-                return RedirectToAction("Details", new { id });
+                return RedirectToAction(nameof(Details), new { id });
             }
 
             // Check academic eligibility
             var requirement = internship.Requirements
                 .FirstOrDefault(r => r.MajorId == user.MajorId);
 
-            if (internship.Requirements.Any())
+            if (requirement == null ||
+                (user.CompletedHours ?? 0) < requirement.MinimumCompletedHours)
             {
-                if (requirement == null ||
-                    (user.CompletedHours ?? 0) <
-                    requirement.MinimumCompletedHours)
-                {
-                    TempData["Error"] =
-                        "You are not eligible for this internship.";
+                TempData["Error"] =
+                    "You do not meet the academic requirements for this internship.";
 
-                    return RedirectToAction("Details", new { id });
-                }
+                return RedirectToAction(nameof(Details), new { id });
             }
 
             // Create application
@@ -386,7 +383,8 @@ namespace UniPath.Controllers
                 InternshipId = id,
                 StudentId = user.Id,
                 AppliedAt = DateTime.Now,
-                Status = "Pending"
+                Status = "Pending",
+                CoverNote = coverNote.Trim()
             };
 
             _context.InternshipApplications.Add(application);
@@ -394,7 +392,46 @@ namespace UniPath.Controllers
             await _context.SaveChangesAsync();
 
             TempData["Success"] =
-                "Your internship application has been submitted successfully!";
+                "Your application has been submitted successfully!";
+
+            return RedirectToAction("MyApplications", "Student");
+        }
+
+        // POST: Internships/WithdrawApplication/5
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> WithdrawApplication(int id)
+        {
+            var user = await _userManager.GetUserAsync(User);
+
+            if (user == null)
+                return Challenge();
+
+            var application = await _context.InternshipApplications
+                .FirstOrDefaultAsync(a =>
+                    a.Id == id &&
+                    a.StudentId == user.Id);
+
+            if (application == null)
+                return NotFound();
+
+            if (!string.Equals(
+                application.Status?.Trim(),
+                "Pending",
+                StringComparison.OrdinalIgnoreCase))
+            {
+                TempData["Error"] =
+                    "Only pending applications can be withdrawn.";
+
+                return RedirectToAction("MyApplications", "Student");
+            }
+
+            application.Status = "Withdrawn";
+
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] =
+                "Your application has been withdrawn successfully.";
 
             return RedirectToAction("MyApplications", "Student");
         }

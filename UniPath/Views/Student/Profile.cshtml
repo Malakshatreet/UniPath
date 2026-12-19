@@ -2,66 +2,141 @@
 
 @{
     ViewData["Title"] = "My Profile";
+
+    var selectedSkillIds = Model.SelectedSkillIds ?? new List<int>();
+    var selectedInterestIds = Model.SelectedInterestIds ?? new List<int>();
+    var selectedRoles = Model.SelectedRoles ?? new List<string>();
+
+    var majorName = Model.Majors?
+        .FirstOrDefault(m => m.Value == Model.MajorId?.ToString())?.Text ?? "Not selected";
+
+    int completedSections = 0;
+    if (!string.IsNullOrWhiteSpace(Model.FullName)) completedSections++;
+    if (Model.MajorId.HasValue) completedSections++;
+    if (Model.CompletedHours.HasValue) completedSections++;
+    if (Model.GraduationYear.HasValue) completedSections++;
+    if (selectedSkillIds.Any()) completedSections++;
+    if (selectedInterestIds.Any()) completedSections++;
+    if (selectedRoles.Any()) completedSections++;
+
+    int profileCompletion = (int)Math.Round(completedSections / 7.0 * 100);
 }
 
-<main class="main" style="margin-top: 110px; padding-bottom: 60px;">
+<main class="main page-main" style="padding-bottom:60px;">
     <div class="container">
 
         <!-- Page Title -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
-                    <div>
-                        <h2 class="fw-bold text-dark mb-1">
-                            My Academic & Professional Profile
-                        </h2>
-                        <p class="text-muted mb-0">
-                            Update your details to get accurate team and internship recommendations.
-                        </p>
-                    </div>
-
-                    <div>
-                        <span class="badge bg-success p-2">Profile Status: Active</span>
-                    </div>
-                </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+            <div>
+                <h2 class="fw-bold text-dark mb-1">
+                    My Academic &amp; Professional Profile
+                </h2>
+                <p class="text-muted mb-0">
+                    Keep your details up to date to get accurate team and internship recommendations.
+                </p>
             </div>
+
+            <span class="badge bg-success p-2">
+                <i class="bi bi-patch-check me-1"></i>
+                Profile Status: Active
+            </span>
         </div>
 
-        <!-- Success Message -->
         @if (TempData["SuccessMessage"] != null)
         {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <div class="alert alert-success alert-dismissible fade show">
                 @TempData["SuccessMessage"]
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         }
 
-        <!-- Validation Errors -->
         <div asp-validation-summary="ModelOnly"
              class="alert alert-danger"
-             role="alert">
-        </div>
+             role="alert"></div>
 
-        <div class="row">
-            <div class="col-lg-12">
+        <form asp-controller="Student"
+              asp-action="Profile"
+              method="post"
+              id="profileForm">
 
-                <div class="card border-0 shadow-sm rounded-4 p-4 p-md-5 bg-white">
+            @Html.AntiForgeryToken()
 
-                    <form asp-controller="Student"
-                          asp-action="Profile"
-                          method="post">
+            <div class="row g-4">
 
-                        @Html.AntiForgeryToken()
+                <!-- Profile Summary -->
+                <div class="col-lg-4">
+                    <div class="up-card p-4 text-center mb-4">
 
-                        <!-- Academic Information -->
-                        <h4 class="fw-bold text-primary mb-3">
+                        <span class="up-avatar bg-primary-subtle text-primary mx-auto mb-3"
+                              style="width:80px;height:80px;font-size:1.6rem;
+             border-radius:50%;
+             display:flex;
+             align-items:center;
+             justify-content:center;">
+                            @(string.IsNullOrWhiteSpace(Model.FullName)
+                                                        ? "S"
+                                                        : Model.FullName.Trim().Substring(0, 1).ToUpper())
+                        </span>
+
+                        <h5 class="fw-bold mb-0">
+                            @Model.FullName
+                        </h5>
+
+                        <p class="text-muted small mb-3">
+                            @majorName
+                        </p>
+
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="text-muted">Profile Completion</span>
+                            <strong class="text-primary">@profileCompletion%</strong>
+                        </div>
+
+                        <div class="progress mb-3"
+                             style="height:8px;"
+                             role="progressbar"
+                             aria-valuenow="@profileCompletion"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            <div class="progress-bar"
+                                 style="width:@(profileCompletion)%">
+                            </div>
+                        </div>
+
+                        <ul class="list-unstyled small text-start mb-0">
+                            <li class="mb-1">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Academic information
+                            </li>
+                            <li class="mb-1">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Skills &amp; levels
+                            </li>
+                            <li class="mb-1">
+                                <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                Interests &amp; roles
+                            </li>
+                            <li>
+                                <i class="bi bi-circle text-muted me-2"></i>
+                                GitHub / portfolio link
+                            </li>
+                        </ul>
+
+                    </div>
+                </div>
+
+                <!-- Editable Information -->
+                <div class="col-lg-8">
+
+                    <!-- Academic Information -->
+                    <div class="up-card p-4 mb-4">
+
+                        <h5 class="fw-bold text-primary mb-3">
                             <i class="bi bi-mortarboard me-2"></i>
                             Academic Information
-                        </h4>
+                        </h5>
 
-                        <hr class="mb-4">
-
-                        <div class="row g-3 mb-4">
+                        <div class="row g-3">
 
                             <div class="col-md-6">
                                 <label asp-for="FullName"
@@ -71,10 +146,11 @@
 
                                 <input asp-for="FullName"
                                        class="form-control"
-                                       placeholder="Enter your full name">
+                                       minlength="3"
+                                       required />
 
                                 <span asp-validation-for="FullName"
-                                      class="text-danger"></span>
+                                      class="text-danger small"></span>
                             </div>
 
                             <div class="col-md-6">
@@ -85,10 +161,14 @@
 
                                 <input asp-for="Email"
                                        class="form-control"
-                                       readonly>
+                                       readonly />
+
+                                <div class="form-text">
+                                    Email cannot be changed.
+                                </div>
                             </div>
 
-                            <div class="col-md-4">
+                            <div class="col-md-6">
                                 <label asp-for="MajorId"
                                        class="form-label fw-semibold">
                                     Major
@@ -96,31 +176,33 @@
 
                                 <select asp-for="MajorId"
                                         asp-items="Model.Majors"
-                                        class="form-select">
+                                        class="form-select"
+                                        required>
                                     <option value="">Select your major</option>
                                 </select>
 
                                 <span asp-validation-for="MajorId"
-                                      class="text-danger"></span>
+                                      class="text-danger small"></span>
                             </div>
 
-                            <div class="col-md-4">
+                            <div class="col-md-3 col-6">
                                 <label asp-for="CompletedHours"
                                        class="form-label fw-semibold">
-                                    Completed Academic Hours
+                                    Completed Hours
                                 </label>
 
                                 <input asp-for="CompletedHours"
                                        type="number"
                                        class="form-control"
                                        min="0"
-                                       max="150">
+                                       max="160"
+                                       required />
 
                                 <span asp-validation-for="CompletedHours"
-                                      class="text-danger"></span>
+                                      class="text-danger small"></span>
                             </div>
 
-                            <div class="col-md-4">
+                            <div class="col-md-3 col-6">
                                 <label asp-for="GraduationYear"
                                        class="form-label fw-semibold">
                                     Graduation Year
@@ -130,162 +212,353 @@
                                        type="number"
                                        class="form-control"
                                        min="2000"
-                                       max="2100">
+                                       max="2100"
+                                       required />
 
                                 <span asp-validation-for="GraduationYear"
-                                      class="text-danger"></span>
+                                      class="text-danger small"></span>
                             </div>
 
                         </div>
+                    </div>
 
-                        <!-- Technical Skills -->
-                        <h4 class="fw-bold text-primary mb-3 mt-5">
+                    <!-- Technical Skills -->
+                    <div class="up-card p-4 mb-4">
+
+                        <h5 class="fw-bold text-primary mb-1">
                             <i class="bi bi-code-slash me-2"></i>
-                            Technical Skills & Levels
-                        </h4>
+                            Technical Skills &amp; Levels
+                        </h5>
 
-                        <hr class="mb-4">
+                        <p class="text-muted small mb-3">
+                            Add your technical skills and specify your current level.
+                        </p>
 
-                        <div class="row g-3 mb-4">
+                        <div class="row g-2 align-items-end mb-3">
 
-                            <div class="col-md-8">
-                                <label asp-for="SelectedSkillIds"
-                                       class="form-label fw-semibold">
-                                    Select Your Technical Skills
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">
+                                    Skill
                                 </label>
 
-                                <select asp-for="SelectedSkillIds"
-                                        asp-items="Model.Skills"
-                                        class="form-select"
-                                        multiple
-                                        size="6">
-                                </select>
+                                <select id="skillSelect" class="form-select">
+                                    <option value="">Select a skill</option>
 
-                                <small class="text-muted">
-                                    Hold Ctrl to select multiple skills.
-                                </small>
+                                    @foreach (var skill in Model.Skills)
+                                    {
+                                        <option value="@skill.Value"
+                                                data-skill-name="@skill.Text">
+                                            @skill.Text
+                                        </option>
+                                    }
+                                </select>
                             </div>
 
-                            <div class="col-md-4">
+                            <div class="col-md-4 col-8">
                                 <label asp-for="SkillLevel"
-                                       class="form-label fw-semibold">
-                                    Skill Level
+                                       class="form-label small fw-semibold">
+                                    Level
                                 </label>
 
                                 <select asp-for="SkillLevel"
-                                        class="form-select">
+                                        class="form-select"
+                                        id="skillLevel">
                                     <option value="Beginner">Beginner</option>
                                     <option value="Intermediate">Intermediate</option>
                                     <option value="Advanced">Advanced</option>
                                 </select>
+                            </div>
 
-                                <small class="text-muted">
-                                    This level will apply to all selected skills.
-                                </small>
+                            <div class="col-md-2 col-4 d-grid">
+                                <button type="button"
+                                        class="btn btn-outline-primary"
+                                        id="addSkillBtn">
+                                    <i class="bi bi-plus-lg"></i> Add
+                                </button>
                             </div>
 
                         </div>
 
-                        <!-- Interests -->
-                        <h4 class="fw-bold text-primary mb-3 mt-5">
-                            <i class="bi bi-lightbulb me-2"></i>
-                            Project Domain Interests
-                        </h4>
-
-                        <hr class="mb-4">
-
-                        <div class="row g-3 mb-4">
-
-                            <div class="col-12">
-                                <label asp-for="SelectedInterestIds"
-                                       class="form-label fw-semibold">
-                                    Select Your Interests
-                                </label>
-
-                                <select asp-for="SelectedInterestIds"
-                                        asp-items="Model.Interests"
-                                        class="form-select"
-                                        multiple
-                                        size="5">
-                                </select>
-
-                                <small class="text-muted">
-                                    Select the domains you are interested in.
-                                </small>
-                            </div>
-
+                        <div class="text-danger small mb-2"
+                             id="skillError"
+                             hidden>
                         </div>
 
-                        <!-- Project Preferences -->
-                        <h4 class="fw-bold text-primary mb-3 mt-5">
-                            <i class="bi bi-kanban me-2"></i>
-                            Graduation Project Preferences
-                        </h4>
+                        <div id="skillList" aria-live="polite">
 
-                        <hr class="mb-4">
-
-                        <div class="mb-4">
-
-                            <label class="form-label fw-semibold mb-3">
-                                Preferred Project Roles
-                            </label>
-
-                            <div class="row g-3">
-
-                                @foreach (var role in Model.AvailableRoles)
+                            @foreach (var skill in Model.Skills)
+                            {
+                                if (int.TryParse(skill.Value, out var skillId)
+                                && selectedSkillIds.Contains(skillId))
                                 {
-                                    <div class="col-md-4">
-                                        <div class="form-check border rounded-3 p-3 ps-5">
+                                    <span class="badge bg-primary-subtle text-primary p-2 me-2 mb-2 skill-chip"
+                                          data-skill-id="@skillId">
 
-                                            <input class="form-check-input"
-                                                   type="checkbox"
-                                                   name="SelectedRoles"
-                                                   value="@role"
-                                                   id="@($"role_{role.GetHashCode()}")"
-                                                   checked="@Model.SelectedRoles.Contains(role)">
+                                        @skill.Text
 
-                                            <label class="form-check-label"
-                                                   for="@($"role_{role.GetHashCode()}")">
-                                                @role
-                                            </label>
+                                        <button type="button"
+                                                class="btn-close ms-2"
+                                                style="font-size:9px;"
+                                                aria-label="Remove skill">
+                                        </button>
 
-                                        </div>
-                                    </div>
+                                    </span>
+
+                                    <input type="hidden"
+                                           name="SelectedSkillIds"
+                                           value="@skillId"
+                                           data-skill-input="@skillId" />
                                 }
-
-                            </div>
-
-                            <small class="text-muted d-block mt-2">
-                                Select one or more roles that match your interests.
-                            </small>
+                            }
 
                         </div>
 
-                        <!-- Buttons -->
-                        <div class="d-flex justify-content-end gap-2 mt-5">
+                        <p id="skillEmpty"
+                           class="text-muted small mb-0"
+                           hidden>
+                            <i class="bi bi-info-circle me-1"></i>
+                            No skills added yet. Add your skills.
+                        </p>
 
-                            <a asp-controller="Student"
-                               asp-action="Dashboard"
-                               class="btn btn-secondary px-4">
-                                Cancel
-                            </a>
+                        <span asp-validation-for="SelectedSkillIds"
+                              class="text-danger small d-block"></span>
 
-                            <button type="submit"
-                                    class="btn btn-primary px-4 fw-bold">
-                                <i class="bi bi-check-circle me-1"></i>
-                                Save Changes
-                            </button>
+                    </div>
+
+                    <!-- Interests -->
+                    <div class="up-card p-4 mb-4">
+
+                        <h5 class="fw-bold text-primary mb-3">
+                            <i class="bi bi-kanban me-2"></i>
+                            Interests &amp; Preferred Project Roles
+                        </h5>
+
+                        <label class="form-label fw-semibold">
+                            Project Interests
+                        </label>
+
+                        <div class="d-flex flex-wrap gap-2 mb-4"
+                             id="interestGroup">
+
+                            @foreach (var interest in Model.Interests)
+                            {
+                                if (int.TryParse(interest.Value, out var interestId))
+                                {
+                                    var interestInputId = $"int_{interestId}";
+
+                                    <input type="checkbox"
+                                           class="btn-check"
+                                           id="@interestInputId"
+                                           name="SelectedInterestIds"
+                                           value="@interestId"
+                                           checked="@selectedInterestIds.Contains(interestId)" />
+
+                                    <label class="btn btn-sm btn-outline-primary rounded-pill"
+                                           for="@interestInputId">
+                                        @interest.Text
+                                    </label>
+                                }
+                            }
 
                         </div>
 
-                    </form>
+                        <span asp-validation-for="SelectedInterestIds"
+                              class="text-danger small d-block mb-3"></span>
+
+                        <label class="form-label fw-semibold">
+                            Preferred Project Roles
+                            <span class="text-muted fw-normal small">
+                                (choose at least one)
+                            </span>
+                        </label>
+
+                        <div class="row g-2" id="roleGroup">
+
+                            @for (int i = 0; i < Model.AvailableRoles.Count; i++)
+                            {
+                                var role = Model.AvailableRoles[i];
+                                var roleId = $"role_{i}";
+
+                                <div class="col-sm-6">
+                                    <div class="form-check">
+
+                                        <input class="form-check-input"
+                                               type="checkbox"
+                                               name="SelectedRoles"
+                                               value="@role"
+                                               id="@roleId"
+                                               checked="@selectedRoles.Contains(role)" />
+
+                                        <label class="form-check-label"
+                                               for="@roleId">
+                                            @role
+                                        </label>
+
+                                    </div>
+                                </div>
+                            }
+
+                        </div>
+
+                        <div class="text-danger small mt-2"
+                             id="roleError"
+                             hidden>
+                            Please select at least one preferred role.
+                        </div>
+
+                        <span asp-validation-for="SelectedRoles"
+                              class="text-danger small"></span>
+
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="d-flex justify-content-end gap-2">
+
+                        <a asp-controller="Student"
+                           asp-action="Dashboard"
+                           class="btn btn-secondary px-4">
+                            Cancel
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary px-4 fw-bold">
+                            <i class="bi bi-check-circle me-1"></i>
+                            Save Changes
+                        </button>
+
+                    </div>
 
                 </div>
             </div>
-        </div>
+        </form>
     </div>
 </main>
 
 @section Scripts {
+
     <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const skillSelect = document.getElementById("skillSelect");
+            const addSkillBtn = document.getElementById("addSkillBtn");
+            const skillList = document.getElementById("skillList");
+            const skillEmpty = document.getElementById("skillEmpty");
+            const skillError = document.getElementById("skillError");
+
+            function updateSkillOptions() {
+                const selectedIds = Array.from(
+                    document.querySelectorAll("[data-skill-input]")
+                ).map(input => input.value);
+
+                Array.from(skillSelect.options).forEach(option => {
+                    if (!option.value) return;
+
+                    option.hidden = selectedIds.includes(option.value);
+                });
+
+                skillEmpty.hidden = selectedIds.length > 0;
+            }
+
+            function addSkill() {
+
+                const option = skillSelect.options[skillSelect.selectedIndex];
+
+                if (!option || !option.value) {
+                    skillError.textContent = "Please select a skill.";
+                    skillError.hidden = false;
+                    return;
+                }
+
+                const skillId = option.value;
+                const skillName = option.dataset.skillName;
+
+                const exists = document.querySelector(
+                    `[data-skill-input="${skillId}"]`
+                );
+
+                if (exists) {
+                    skillError.textContent = "This skill is already selected.";
+                    skillError.hidden = false;
+                    return;
+                }
+
+                skillError.hidden = true;
+
+                const hiddenInput = document.createElement("input");
+                hiddenInput.type = "hidden";
+                hiddenInput.name = "SelectedSkillIds";
+                hiddenInput.value = skillId;
+                hiddenInput.dataset.skillInput = skillId;
+
+                const chip = document.createElement("span");
+                chip.className = "badge bg-primary-subtle text-primary p-2 me-2 mb-2 skill-chip";
+                chip.dataset.skillId = skillId;
+
+                const text = document.createTextNode(skillName + " ");
+                chip.appendChild(text);
+
+                const removeBtn = document.createElement("button");
+                removeBtn.type = "button";
+                removeBtn.className = "btn-close ms-2";
+                removeBtn.style.fontSize = "9px";
+                removeBtn.setAttribute("aria-label", "Remove skill");
+
+                chip.appendChild(removeBtn);
+
+                skillList.appendChild(chip);
+                skillList.appendChild(hiddenInput);
+
+                skillSelect.value = "";
+
+                updateSkillOptions();
+            }
+
+            skillList.addEventListener("click", function (event) {
+
+                if (!event.target.classList.contains("btn-close")) return;
+
+                const chip = event.target.closest(".skill-chip");
+                if (!chip) return;
+
+                const skillId = chip.dataset.skillId;
+
+                const hiddenInput = document.querySelector(
+                    `[data-skill-input="${skillId}"]`
+                );
+
+                if (hiddenInput) hiddenInput.remove();
+
+                chip.remove();
+
+                updateSkillOptions();
+            });
+
+            addSkillBtn.addEventListener("click", addSkill);
+
+            updateSkillOptions();
+
+            // Require at least one preferred role
+            document.getElementById("profileForm")
+                .addEventListener("submit", function (event) {
+
+                    const checkedRoles = document.querySelectorAll(
+                        'input[name="SelectedRoles"]:checked'
+                    );
+
+                    const roleError = document.getElementById("roleError");
+
+                    if (checkedRoles.length === 0) {
+                        event.preventDefault();
+                        roleError.hidden = false;
+
+                        document.getElementById("roleGroup")
+                            .scrollIntoView({ behavior: "smooth", block: "center" });
+                    } else {
+                        roleError.hidden = true;
+                    }
+                });
+        });
+    </script>
 }

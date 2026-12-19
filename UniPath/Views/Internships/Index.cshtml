@@ -4,9 +4,44 @@
     ViewData["Title"] = "Internship Opportunities - UniPath";
 }
 
+<style>
+    #header {
+        background-color: #0c1017 !important;
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        right: 0;
+        width: 100%;
+        z-index: 9999;
+    }
+
+    .main {
+        margin-top: 110px;
+        padding-bottom: 60px;
+    }
+
+    .internship-card {
+        transition: transform .25s ease, box-shadow .25s ease;
+    }
+
+        .internship-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,.10) !important;
+        }
+
+    .filter-card {
+        background: #fff;
+    }
+
+        .filter-card .form-control,
+        .filter-card .form-select {
+            min-height: 44px;
+            border-radius: 8px;
+        }
+</style>
+
 <header id="header"
-        class="header d-flex align-items-center fixed-top bg-dark"
-        style="background-color: #0c1017 !important;">
+        class="header d-flex align-items-center fixed-top bg-dark">
 
     <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
 
@@ -23,8 +58,11 @@
                 <li><a asp-controller="Student" asp-action="MyApplications">My Applications</a></li>
 
                 <li class="ms-lg-3">
-                    <form asp-area="Identity" asp-page="/Account/Logout" method="post">
-                        <button type="submit" class="btn btn-outline-light btn-sm px-3 py-2">
+                    <form asp-area="Identity"
+                          asp-page="/Account/Logout"
+                          method="post">
+                        <button type="submit"
+                                class="btn btn-outline-light btn-sm px-3 py-2">
                             Logout
                         </button>
                     </form>
@@ -37,13 +75,14 @@
     </div>
 </header>
 
-<main class="main" style="margin-top:110px; padding-bottom:60px;">
+<main class="main">
 
     <div class="container">
 
         <!-- Page Header -->
         <div class="row mb-4">
             <div class="col-12">
+
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
 
                     <div>
@@ -60,37 +99,48 @@
                     <a asp-controller="Student"
                        asp-action="MyApplications"
                        class="btn btn-outline-primary btn-sm px-3">
+
                         <i class="bi bi-file-earmark-text me-1"></i>
                         View My Applications
+
                     </a>
 
                 </div>
+
             </div>
         </div>
 
         <!-- Student Information -->
         <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+
             <div class="row g-3">
 
                 <div class="col-md-6">
-                    <div class="text-muted small">Your Completed Hours</div>
+                    <div class="text-muted small">
+                        Your Completed Hours
+                    </div>
+
                     <h5 class="fw-bold mb-0">
                         @Model.StudentCompletedHours Hours
                     </h5>
                 </div>
 
                 <div class="col-md-6">
-                    <div class="text-muted small">Available Opportunities</div>
+                    <div class="text-muted small">
+                        Available Opportunities
+                    </div>
+
                     <h5 class="fw-bold mb-0">
                         @Model.Internships.Count
                     </h5>
                 </div>
 
             </div>
+
         </div>
 
         <!-- Search and Filters -->
-        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4">
+        <div class="card border-0 shadow-sm rounded-4 p-3 mb-4 filter-card">
 
             <form asp-controller="Internships"
                   asp-action="Index"
@@ -98,15 +148,28 @@
 
                 <div class="row g-3">
 
-                    <div class="col-lg-4">
+                    <!-- Search -->
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label small fw-bold">
+                            Search
+                        </label>
+
                         <input type="text"
                                name="search"
                                value="@Model.SearchTerm"
                                class="form-control"
-                               placeholder="Search title, company or skills..." />
+                               placeholder="Title, company or skills..." />
+
                     </div>
 
-                    <div class="col-lg-3">
+                    <!-- Major -->
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label small fw-bold">
+                            Major
+                        </label>
+
                         <select name="majorId" class="form-select">
 
                             <option value="">All Majors</option>
@@ -128,9 +191,16 @@
                             }
 
                         </select>
+
                     </div>
 
-                    <div class="col-lg-3">
+                    <!-- Eligibility -->
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label small fw-bold">
+                            Eligibility
+                        </label>
+
                         <select name="eligibility" class="form-select">
 
                             <option value="all"
@@ -149,25 +219,65 @@
                             </option>
 
                         </select>
+
                     </div>
 
-                    <div class="col-lg-2">
-                        <button type="submit" class="btn btn-primary w-100 fw-bold">
+                    <!-- Dynamic Location -->
+                    <div class="col-lg-3 col-md-6">
+
+                        <label class="form-label small fw-bold">
+                            Location
+                        </label>
+
+                        <select name="location" class="form-select">
+
+                            <option value="">All Locations</option>
+
+                            @foreach (var location in Model.Locations)
+                            {
+                                if (Model.SelectedLocation == location.Value)
+                                {
+                                    <option value="@location.Value" selected>
+                                        @location.Text
+                                    </option>
+                                }
+                                else
+                                {
+                                    <option value="@location.Value">
+                                        @location.Text
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <!-- Buttons -->
+                    <div class="col-12 d-flex justify-content-end gap-2">
+
+                        <a asp-controller="Internships"
+                           asp-action="Index"
+                           class="btn btn-outline-secondary px-4">
+
+                            <i class="bi bi-arrow-counterclockwise me-1"></i>
+                            Clear Filters
+
+                        </a>
+
+                        <button type="submit"
+                                class="btn btn-primary px-4 fw-bold">
+
                             <i class="bi bi-search me-1"></i>
-                            Filter
+                            Apply Filters
+
                         </button>
+
                     </div>
 
                 </div>
-            </form>
 
-            <div class="mt-2">
-                <a asp-controller="Internships"
-                   asp-action="Index"
-                   class="small text-decoration-none">
-                    Clear Filters
-                </a>
-            </div>
+            </form>
 
         </div>
 
@@ -177,6 +287,7 @@
             @if (!Model.Internships.Any())
             {
                 <div class="col-12">
+
                     <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
 
                         <i class="bi bi-search display-4 text-muted mb-3"></i>
@@ -185,12 +296,21 @@
                             No Internship Opportunities Found
                         </h5>
 
-                        <p class="text-muted mb-0">
+                        <p class="text-muted mb-3">
                             There are no opportunities matching your search.
                             Please try different filters.
                         </p>
 
+                        <div>
+                            <a asp-controller="Internships"
+                               asp-action="Index"
+                               class="btn btn-primary px-4">
+                                View All Opportunities
+                            </a>
+                        </div>
+
                     </div>
+
                 </div>
             }
             else
@@ -199,24 +319,26 @@
                 {
                     <div class="col-lg-4 col-md-6">
 
-                        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white d-flex flex-column">
+                        <div class="card internship-card border-0 shadow-sm rounded-4 p-4 h-100 bg-white d-flex flex-column">
 
-                            <!-- Eligibility -->
+                            <!-- Eligibility Badge -->
                             <div class="mb-3">
+
                                 @if (internship.IsEligible)
                                 {
-                                    <span class="badge bg-success-subtle text-success">
+                                    <span class="badge bg-success-subtle text-success px-3 py-2">
                                         <i class="bi bi-check-circle me-1"></i>
                                         Eligible
                                     </span>
                                 }
                                 else
                                 {
-                                    <span class="badge bg-warning-subtle text-dark">
+                                    <span class="badge bg-warning-subtle text-dark px-3 py-2">
                                         <i class="bi bi-exclamation-circle me-1"></i>
                                         Not Eligible
                                     </span>
                                 }
+
                             </div>
 
                             <!-- Title -->
@@ -226,13 +348,16 @@
 
                             <!-- Company -->
                             <p class="text-muted small mb-3">
+
                                 <i class="bi bi-building me-1"></i>
+
                                 @internship.CompanyName
 
                                 @if (!string.IsNullOrWhiteSpace(internship.CompanyLocation))
                                 {
                                     <span> • @internship.CompanyLocation</span>
                                 }
+
                         </p>
 
                         <!-- Description -->
@@ -256,9 +381,15 @@
                         @if (internship.MinimumHours.HasValue)
                                 {
                                     <div class="small text-muted mt-2">
+
                                         <i class="bi bi-clock-history me-1"></i>
+
                                         Minimum Completed Hours:
-                                        <strong>@internship.MinimumHours Hours</strong>
+
+                                        <strong>
+                                            @internship.MinimumHours Hours
+                                        </strong>
+
                                     </div>
                                 }
 
@@ -274,12 +405,14 @@
                                     </div>
 
                                     <div class="d-flex flex-wrap gap-1">
+
                                         @foreach (var skill in internship.Skills)
                                         {
                                             <span class="badge bg-light text-dark border">
                                                 @skill
                                             </span>
                                         }
+
                                     </div>
 
                                 </div>
@@ -295,12 +428,14 @@
                                     </div>
 
                                     <div class="d-flex flex-wrap gap-1">
+
                                         @foreach (var major in internship.AcceptedMajors)
                                         {
                                             <span class="badge bg-primary-subtle text-primary">
                                                 @major
                                             </span>
                                         }
+
                                     </div>
 
                                 </div>
@@ -312,14 +447,18 @@
                                 @if (!string.IsNullOrWhiteSpace(internship.Location))
                                 {
                                     <div class="small text-muted mb-2">
+
                                         <i class="bi bi-geo-alt me-1"></i>
+
                                         @internship.Location
+
                                     </div>
                                 }
 
                                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
 
                                     <span class="small text-muted">
+
                                         <i class="bi bi-calendar me-1"></i>
 
                                         @if (internship.Deadline.HasValue)
@@ -330,13 +469,16 @@
                                         {
                                             @:No deadline specified
                                         }
+
                                     </span>
 
                                     <a asp-controller="Internships"
                                        asp-action="Details"
                                        asp-route-id="@internship.Id"
                                        class="btn btn-sm btn-primary px-3 fw-bold">
+
                                         View Details
+
                                     </a>
 
                                 </div>
@@ -344,6 +486,7 @@
                             </div>
 
                         </div>
+
                     </div>
                 }
             }
@@ -357,11 +500,13 @@
 <footer id="footer" class="footer dark-background mt-auto">
 
     <div class="container copyright text-center mt-4">
+
         <p>
             © <span>Copyright</span>
             <strong class="px-1 sitename">UniPath</strong>
             <span>All Rights Reserved</span>
         </p>
+
     </div>
 
 </footer>

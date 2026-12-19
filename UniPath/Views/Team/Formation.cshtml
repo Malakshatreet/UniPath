@@ -1,447 +1,721 @@
-﻿
-@model UniPath.Models.ViewModels.TeamFormationViewModel
+﻿@model UniPath.Models.ViewModels.TeamFormationViewModel
 
 @{
-    ViewData["Title"] = "Team Formation";
+    Layout = null;
+    ViewData["Title"] = "Team Formation - UniPath";
+
+    var members = Model.Members ?? new List<UniPath.Models.ViewModels.TeamMemberViewModel>();
+    var candidates = Model.Recommendations ?? new List<UniPath.Models.ViewModels.StudentRecommendationViewModel>();
+
+    var teamSize = Math.Max(Model.TeamSize, 1);
+    var memberCount = members.Count;
+    var remainingSeats = Math.Max(0, Model.TeamSize - memberCount);
+    var progress = Model.TeamSize > 0
+        ? Math.Min(100, (int)Math.Round((double)memberCount / Model.TeamSize * 100))
+        : 0;
+
+    string GetInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return "?";
+
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        return parts.Length > 1
+            ? $"{parts[0][0]}{parts[^1][0]}".ToUpper()
+            : parts[0][0].ToString().ToUpper();
+    }
+
+    string GetRoleCategory(string? role)
+    {
+        if (string.IsNullOrWhiteSpace(role))
+            return "other";
+
+        var value = role.ToLowerInvariant();
+
+        if (value.Contains("ai") || value.Contains("data") || value.Contains("machine"))
+            return "ai";
+
+        if (value.Contains("front") || value.Contains("ui") ||
+            value.Contains("ux") || value.Contains("design"))
+            return "frontend";
+
+        if (value.Contains("back") || value.Contains("server") || value.Contains(".net"))
+            return "backend";
+
+        if (value.Contains("test") || value.Contains("document") || value.Contains("qa"))
+            return "testing";
+
+        return "other";
+    }
+
+    string GetAvatarClass(string? role)
+    {
+        return GetRoleCategory(role) switch
+        {
+            "ai" => "bg-success-subtle text-success",
+            "frontend" => "bg-primary-subtle text-primary",
+            "backend" => "bg-info-subtle text-info-emphasis",
+            "testing" => "bg-warning-subtle text-warning-emphasis",
+            _ => "bg-secondary-subtle text-secondary"
+        };
+    }
+
+    string GetScoreClass(double score)
+    {
+        if (score >= 80)
+            return "bg-success";
+
+        if (score >= 65)
+            return "bg-warning text-dark";
+
+        return "bg-secondary";
+    }
 }
 
-<main class="main" style="margin-top: 110px; padding-bottom: 60px;">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-    <div class="container">
+    <title>@ViewData["Title"]</title>
+    <meta name="description" content="Find and form graduation project teams on UniPath">
 
-        <!-- Page Title & Project Info -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <div class="card border-0 shadow-sm rounded-4 p-4 bg-white">
+    <!-- Favicons -->
+    <link href="~/assets/img/favicon.png" rel="icon">
+    <link href="~/assets/img/apple-touch-icon.png" rel="apple-touch-icon">
 
-                    <div class="row align-items-center">
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700&family=Raleway:wght@400;600;700&display=swap" rel="stylesheet">
 
-                        <div class="col-lg-8">
+    <!-- Vendor CSS Files -->
+    <link href="~/assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="~/assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+    <link href="~/assets/vendor/aos/aos.css" rel="stylesheet">
 
-                            <span class="badge bg-primary-subtle text-primary mb-2">
-                                Graduation Project Team
-                            </span>
+    <!-- Main CSS File -->
+    <link href="~/assets/css/main.css" rel="stylesheet">
 
-                            <h2 class="fw-bold text-dark mb-2">
-                                @Model.ProjectTitle
-                            </h2>
+    <!-- UniPath CSS -->
+    <link href="~/assets/css/unipath.css" rel="stylesheet">
+    <style>
+        header#header.fixed-top {
+            background: #000 !important;
+            background-color: #000 !important;
+            --background-color: #000;
+            box-shadow: 0 2px 10px rgba(0,0,0,.3);
+            z-index: 99999 !important;
+        }
 
-                            <p class="text-muted mb-0">
-                                @(string.IsNullOrWhiteSpace(Model.ProjectDescription)
-                                                                ? "Build your graduation project team with suitable students."
-                                                                : Model.ProjectDescription)
-                            </p>
+        header#header .navmenu a,
+        header#header .sitename {
+            color: #fff !important;
+        }
 
+            header#header .navmenu a.active {
+                color: #4da3ff !important;
+            }
+
+        main.page-main {
+            padding-top: 110px !important;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <!-- ======= Header / Student Navbar ======= -->
+    <header id="header" class="header header-solid d-flex align-items-center fixed-top">
+        <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+            <a href="dashboard.html" class="logo d-flex align-items-center">
+                <h1 class="sitename">UniPath</h1>
+            </a>
+
+            <nav id="navmenu" class="navmenu">
+                <ul>
+                    <li><a href="dashboard.html">Dashboard</a></li>
+                    <li><a href="profile.html">My Profile</a></li>
+                    <li><a href="team-formation.html" class="active">Team Formation</a></li>
+                    <a asp-controller="Internships" asp-action="Index">
+                        Internships
+                    </a>
+                    <li><a href="applications.html">My Applications</a></li>
+                    <li class="ms-xl-3"><a href="index.html" class="btn btn-outline-light btn-sm px-3 py-2">Logout</a></li>
+                </ul>
+                <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+            </nav>
+
+        </div>
+    </header>
+    <!-- End Header -->
+
+    <main class="main page-main">
+
+        <div class="container">
+
+            <!-- Project / Team Information -->
+            <div class="up-card p-4 mb-4">
+                <div class="row align-items-center g-3">
+
+                    <div class="col-lg-8">
+                        <span class="badge bg-primary-subtle text-primary mb-2">
+                            Graduation Project Team
+                        </span>
+
+                        <h2 class="fw-bold text-dark mb-1">
+                            @Model.ProjectTitle
+                        </h2>
+
+                        <p class="text-muted mb-0">
+                            @(string.IsNullOrWhiteSpace(Model.ProjectDescription)
+                                                        ? "No project description has been added yet."
+                                                        : Model.ProjectDescription)
+                        </p>
+                    </div>
+
+                    <div class="col-lg-4 text-lg-end">
+                        @{
+                            var teamStatusText = string.IsNullOrWhiteSpace(Model.TeamStatus)
+                            ? (Model.TeamId != null ? "Forming" : "No Team Yet")
+                            : Model.TeamStatus;
+                        }
+
+                        <span class="badge bg-warning-subtle text-warning-emphasis p-2 fs-6">
+                            <i class="bi bi-hourglass-split me-1"></i>
+                            @teamStatusText (@memberCount / @Model.TeamSize)
+                        </span>
+
+                        <div class="progress mt-2 ms-lg-auto"
+                             style="height:8px;max-width:220px"
+                             role="progressbar"
+                             aria-label="Team size"
+                             aria-valuenow="@progress"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+
+                            <div class="progress-bar bg-warning" style="width:@(progress)%"></div>
                         </div>
 
-                        <div class="col-lg-4 mt-3 mt-lg-0 text-lg-end">
-
-                            <span class="badge bg-success p-2 fs-6">
-                                Team Status: @Model.TeamStatus
-                                (@Model.CurrentMemberCount/@Model.TeamSize)
-                            </span>
-
-                            <div class="mt-2 text-muted small">
-                                @Model.RemainingSlots member(s) remaining
-                            </div>
-
-                        </div>
-
+                        <small class="text-muted d-block mt-1">
+                            @remainingSeats open seat(s) remaining
+                        </small>
                     </div>
 
                 </div>
             </div>
-        </div>
 
+            <div class="row g-4 mb-4">
 
-        <!-- Current Team Members -->
-        <div class="row mb-4">
+                <!-- Team Requirements / Overview -->
+                <div class="col-lg-6">
+                    <div class="up-card p-4 h-100">
 
-            <div class="col-12">
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-list-check text-primary me-2"></i>
+                            Team Requirements
+                        </h5>
 
-                <h4 class="fw-bold text-dark mb-3">
-                    <i class="bi bi-people-fill text-primary me-2"></i>
-                    Current Team Members
-                </h4>
+                        <div class="row g-2 small mb-3">
 
-                @if (Model.Members.Any())
-                {
-                    <div class="row g-3">
+                            <div class="col-6">
+                                <span class="text-muted d-block">Team Size</span>
+                                <strong>@Model.TeamSize Students</strong>
+                            </div>
 
-                        @foreach (var member in Model.Members)
-                        {
-                            var initials = string.Join("",
-                            member.FullName
-                            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                            .Take(2)
-                            .Select(x => x[0].ToString().ToUpper()));
+                            <div class="col-6">
+                                <span class="text-muted d-block">Current Members</span>
+                                <strong>@memberCount Students</strong>
+                            </div>
 
-                            <div class="col-lg-4 col-md-6">
+                            <div class="col-6">
+                                <span class="text-muted d-block">Available Seats</span>
+                                <strong>@remainingSeats</strong>
+                            </div>
 
-                                <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                            <div class="col-6">
+                                <span class="text-muted d-block">Project Status</span>
+                                <strong>
+                                    @(string.IsNullOrWhiteSpace(Model.ProjectStatus)
+                                                                        ? "Not specified"
+                                                                        : Model.ProjectStatus)
+                                </strong>
+                            </div>
 
-                                    <div class="d-flex align-items-center">
+                        </div>
 
-                                        <div class="bg-primary-subtle text-primary rounded-circle
-                                                            d-flex align-items-center justify-content-center
-                                                            fw-bold me-3"
-                                             style="width:50px;height:50px;">
+                        <span class="small fw-semibold text-secondary d-block mb-2">
+                            Team Status
+                        </span>
 
-                                            @(string.IsNullOrEmpty(initials) ? "?" : initials)
+                        <ul class="list-unstyled small mb-0">
 
-                                        </div>
+                            @if (members.Any())
+                            {
+                                @foreach (var member in members)
+                                {
+                                    <li class="mb-2">
+                                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                                        @member.Role
+                                        <span class="text-muted">
+                                            — @(string.IsNullOrWhiteSpace(member.Status)
+                                                                                ? "Member"
+                                                                                : member.Status)
+                                </span>
+                            </li>
+                                                        }
+                            }
+                            else
+                            {
+                                <li class="text-muted">
+                                    No team members have joined this project yet.
+                                </li>
+                            }
 
-                                        <div>
-                                            <h6 class="fw-bold mb-1">
+                            @if (remainingSeats > 0)
+                            {
+                                <li class="mt-2">
+                                    <i class="bi bi-exclamation-circle-fill text-warning me-2"></i>
+                                    <strong>@remainingSeats open seat(s)</strong>
+                                    <span class="text-muted">— waiting for students</span>
+                                </li>
+                            }
+
+                        </ul>
+
+                    </div>
+                </div>
+
+                <!-- Current Members -->
+                <div class="col-lg-6">
+                    <div class="up-card p-4 h-100">
+
+                        <h5 class="fw-bold mb-3">
+                            <i class="bi bi-people text-primary me-2"></i>
+                            Current Members
+                        </h5>
+
+                        <ul class="list-group list-group-flush">
+
+                            @if (members.Any())
+                            {
+                                @foreach (var member in members)
+                                {
+                                    <li class="list-group-item px-0 d-flex align-items-center gap-3">
+
+                                        <span class="up-avatar up-avatar-sm @GetAvatarClass(member.Role)">
+                                            @GetInitials(member.FullName)
+                                        </span>
+
+                                        <div class="flex-grow-1">
+                                            <strong class="small d-block">
                                                 @member.FullName
-                                            </h6>
+                                            </strong>
 
-                                            <span class="text-muted small">
-                                                @(member.Role ?? "No role assigned")
-                                            </span>
-                                        </div>
+                                            <span class="small text-muted">
+                                                @(string.IsNullOrWhiteSpace(member.Role)
+                                                                                        ? "Role not specified"
+                                                                                        : member.Role)
+                                    </span>
+                                </div>
 
-                                    </div>
+                                        <span class="badge @(string.Equals(member.Status, "Joined", StringComparison.OrdinalIgnoreCase)
+                                                                                  ? "bg-success-subtle text-success"
+                                                                                  : "bg-dark")">
+                                    @(string.IsNullOrWhiteSpace(member.Status)
+                                                                        ? "Member"
+                                                                        : member.Status)
+                                </span>
+
+                                    </li>
+                                                        }
+                            }
+                            else
+                            {
+                                <li class="list-group-item px-0 text-muted small">
+                                    No members have joined this team yet.
+                                </li>
+                            }
+
+                            @if (remainingSeats > 0)
+                            {
+                                @for (var i = 0; i < remainingSeats; i++)
+                                {
+                                    <li class="list-group-item px-0 d-flex align-items-center gap-3 text-muted">
+
+                                        <span class="up-avatar up-avatar-sm border border-2 bg-light"
+                                              style="border-style:dashed !important;">
+                                            <i class="bi bi-plus"></i>
+                                        </span>
+
+                                        <span class="small">
+                                            Open seat
+                                        </span>
+
+                                    </li>
+                                }
+                            }
+
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Recommended Students -->
+            <div class="d-flex justify-content-between align-items-end flex-wrap gap-3 mb-3">
+
+                <div>
+                    <h4 class="fw-bold text-dark mb-1">
+                        <i class="bi bi-cpu text-primary me-2"></i>
+                        Recommended Teammates
+                    </h4>
+
+                    <p class="text-muted small mb-0">
+                        Students recommended based on their skills, completed hours, and preferred roles.
+                    </p>
+                </div>
+
+                <div class="btn-group btn-group-sm flex-wrap"
+                     role="group"
+                     aria-label="Filter by role"
+                     id="roleFilter">
+
+                    <button type="button" class="btn btn-outline-primary active" data-role="all">
+                        All
+                    </button>
+
+                    <button type="button" class="btn btn-outline-primary" data-role="ai">
+                        AI / Data
+                    </button>
+
+                    <button type="button" class="btn btn-outline-primary" data-role="frontend">
+                        Frontend / UI
+                    </button>
+
+                    <button type="button" class="btn btn-outline-primary" data-role="backend">
+                        Backend
+                    </button>
+
+                    <button type="button" class="btn btn-outline-primary" data-role="testing">
+                        Testing
+                    </button>
+
+                </div>
+            </div>
+
+            <div class="row g-4" id="candidateGrid">
+
+                @if (candidates.Any())
+                {
+                    @foreach (var candidate in candidates)
+                    {
+                        var roleCategory = GetRoleCategory(candidate.PreferredRole);
+                        var score = Convert.ToDouble(candidate.MatchScore);
+                        var isHighMatch = score >= 80;
+
+                        <div class="col-lg-4 col-md-6 candidate-item"
+                             data-role="@roleCategory">
+
+                            <div class="up-card up-hover p-4 h-100 d-flex flex-column">
+
+                                <div class="d-flex align-items-center mb-3">
+
+                                    <span class="up-avatar @GetAvatarClass(candidate.PreferredRole) me-3">
+                                        @GetInitials(candidate.FullName)
+                                    </span>
+
+                                    <div class="flex-grow-1">
+                                        <h5 class="fw-bold mb-0">
+                                            @candidate.FullName
+                                        </h5>
+
+                                        <p class="text-muted small mb-0">
+                                            @(string.IsNullOrWhiteSpace(candidate.Major)
+                                                                                ? "Major not specified"
+                                                                                : candidate.Major)
+                                    • @candidate.CompletedHours Hours
+                                </p>
+                            </div>
+
+                                    <span class="badge @GetScoreClass(score) fs-6">
+                                        @score.ToString("0")%
+                                    </span>
 
                                 </div>
 
-                            </div>
-                        }
+                                <div class="mb-3">
+                                    <span class="small fw-semibold text-secondary d-block mb-1">
+                                        Preferred Role
+                                    </span>
 
-                    </div>
+                                    <span class="badge @(isHighMatch
+                                                                          ? "bg-success-subtle text-success border border-success-subtle"
+                                                                          : "bg-secondary-subtle text-dark border")">
+
+                                @if (isHighMatch)
+                                        {
+                                            <i class="bi bi-star-fill me-1"></i>
+                                        }
+
+                                    @(string.IsNullOrWhiteSpace(candidate.PreferredRole)
+                                                                    ? "Role not specified"
+                                                                    : candidate.PreferredRole)
+                            </span>
+                        </div>
+
+                                <div class="mb-3">
+                                    <span class="small fw-semibold text-secondary d-block mb-1">
+                                        Top Skills
+                                    </span>
+
+                            @if (candidate.Skills != null && candidate.Skills.Any())
+                                    {
+                                        @foreach (var skill in candidate.Skills)
+                                        {
+                                            <span class="badge skill-tag me-1 mb-1">
+                                                @skill
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="small text-muted">
+                                            No skills added
+                                        </span>
+                                    }
+                            </div>
+
+                            <div class="p-2 bg-light rounded-3 small text-muted mb-3">
+
+                                <strong class="text-dark">
+                                    <i class="bi bi-info-circle text-primary me-1"></i>
+                                    Why this match?
+                                </strong>
+
+                                <p class="mb-0 mt-1">
+                                    @(string.IsNullOrWhiteSpace(candidate.Explanation)
+                                                                    ? "No recommendation explanation is available."
+                                                                    : candidate.Explanation)
+                            </p>
+
+                                </div>
+
+                                <button type="button"
+                                        class="btn btn-primary w-100 btn-sm fw-bold mt-auto invite-btn"
+                                        data-student-id="@candidate.StudentId"
+                                        data-name="@candidate.FullName"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#inviteModal"
+                                        @(remainingSeats == 0 ? "disabled" : null)>
+
+                            @if (remainingSeats == 0)
+                                    {
+                                        <i class="bi bi-lock me-1"></i>
+                                        @:Team is Full
+                                    }
+                                    else
+                                    {
+                                        @:Send Team Invitation
+                                    }
+
+                                </button>
+
+                            </div>
+                        </div>
+                    }
                 }
                 else
                 {
-                    <div class="alert alert-light border rounded-3">
-                        No team members have joined this team yet.
+                    <div class="col-12">
+                        <div class="up-card p-4 text-center">
+                            <i class="bi bi-people fs-2 text-muted"></i>
+                            <h5 class="fw-bold text-dark mt-2">
+                                No recommendations available
+                            </h5>
+                            <p class="text-muted small mb-0">
+                                Recommended students will appear here when recommendations are available.
+                            </p>
+                        </div>
                     </div>
                 }
 
             </div>
 
-        </div>
-
-
-        <!-- Recommended Students Section -->
-        <div class="row mb-3">
-
-            <div class="col-12">
-
-                <h4 class="fw-bold text-dark">
-                    <i class="bi bi-cpu text-primary me-2"></i>
-                    Recommended Teammates For You
-                </h4>
-
-                <p class="text-muted small">
-                    Based on complementary skills, completed hours, and project role balance.
+            <!-- Empty state for role filter -->
+            <div class="up-card empty-state mt-4" id="candidateEmpty" hidden>
+                <i class="bi bi-person-x"></i>
+                <h5 class="fw-bold text-dark">
+                    No recommended students for this role
+                </h5>
+                <p class="mb-0">
+                    Try another role or complete your profile to improve recommendations.
                 </p>
-
             </div>
 
         </div>
 
-
-        <!-- AI Recommendations -->
-        @if (Model.Recommendations.Any())
-        {
-            <div class="row g-4">
-
-                @foreach (var student in Model.Recommendations)
-                {
-                    var initials = string.Join("",
-                    student.FullName
-                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                    .Take(2)
-                    .Select(x => x[0].ToString().ToUpper()));
-
-                    var matchColor = student.MatchScore >= 85
-                    ? "bg-success"
-                    : student.MatchScore >= 70
-                    ? "bg-warning text-dark"
-                    : "bg-secondary";
-
-                    <div class="col-lg-4 col-md-6">
-
-                        <div class="card border-0 shadow-sm rounded-4 p-4 h-100 bg-white position-relative">
-
-                            <!-- Match Score -->
-                            <div class="position-absolute top-0 end-0 m-3">
-
-                                <span class="badge @matchColor fs-6">
-                                    @student.MatchScore.ToString("0.##")% Match
-                                </span>
-
-                            </div>
-
-
-                            <!-- Student Information -->
-                            <div class="d-flex align-items-center mb-3">
-
-                                <div class="bg-primary-subtle text-primary rounded-circle
-                                                    d-flex align-items-center justify-content-center
-                                                    fw-bold fs-4 me-3"
-                                     style="width:50px;height:50px;">
-
-                                    @(string.IsNullOrEmpty(initials) ? "?" : initials)
-
-                                </div>
-
-                                <div style="padding-right:65px;">
-
-                                    <h5 class="fw-bold mb-0">
-                                        @student.FullName
-                                    </h5>
-
-                                    <p class="text-muted small mb-0">
-                                        @(student.Major ?? "Major not specified")
-                                        • @student.CompletedHours Hours
-                                    </p>
-
-                                </div>
-
-                            </div>
-
-
-                            <!-- Preferred Role -->
-                            <div class="mb-3">
-
-                                <span class="small fw-semibold text-secondary d-block mb-1">
-                                    Preferred Role:
-                                </span>
-
-                                <span class="badge bg-secondary-subtle text-dark border">
-
-                                    @(student.PreferredRole ?? "Not specified")
-
-                                </span>
-
-                            </div>
-
-
-                            <!-- Skills -->
-                            <div class="mb-3">
-
-                                <span class="small fw-semibold text-secondary d-block mb-1">
-                                    Top Skills:
-                                </span>
-
-                                @if (student.Skills.Any())
-                                {
-                                    @foreach (var skill in student.Skills)
-                                    {
-                                        <span class="badge bg-light text-dark border me-1 mb-1">
-                                            @skill
-                                        </span>
-                                    }
-                                }
-                                else
-                                {
-                                    <span class="text-muted small">
-                                        No skills added yet.
-                                    </span>
-                                }
-
-                        </div>
-
-
-                        <!-- AI Explanation -->
-                        <div class="p-2 bg-light rounded-3 small text-muted mb-3">
-
-                            <i class="bi bi-info-circle text-primary me-1"></i>
-
-                            <strong>Why this match?</strong>
-
-                            <div class="mt-1">
-
-                                @(string.IsNullOrWhiteSpace(student.Explanation)
-                                                            ? "This student was recommended based on the matching score."
-                                                            : student.Explanation)
-
-                        </div>
-
-                            </div>
-
-
-                            <!-- Invitation Button -->
-                            <div class="mt-auto">
-
-                        @if (Model.RemainingSlots > 0)
-                                {
-                                    <button type="button"
-                                            class="btn btn-primary w-100 btn-sm fw-bold"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#inviteModal"
-                                            data-student-id="@student.StudentId"
-                                            data-student-name="@student.FullName">
-
-                                        Send Team Invitation
-
-                                    </button>
-                                }
-                                else
-                                {
-                                    <button type="button"
-                                            class="btn btn-secondary w-100 btn-sm"
-                                            disabled>
-
-                                        Team Is Full
-
-                                    </button>
-                                }
-
-                            </div>
-
-                        </div>
-
-                    </div>
-                }
-
-            </div>
-        }
-        else
-        {
-            <div class="card border-0 shadow-sm rounded-4 p-5 text-center">
-
-                <i class="bi bi-people text-primary fs-1 mb-3"></i>
-
-                <h5 class="fw-bold">
-                    No Recommendations Available
-                </h5>
-
-                <p class="text-muted mb-0">
-                    There are currently no AI-recommended students for this project.
-                </p>
-
-            </div>
-        }
-
-    </div>
-
-</main>
-
-
-<!-- Invitation Modal -->
-
-<div class="modal fade" id="inviteModal" tabindex="-1"
-     aria-labelledby="inviteModalLabel" aria-hidden="true">
-
-    <div class="modal-dialog">
-
-        <div class="modal-content rounded-4 border-0">
-
-            <div class="modal-header border-0">
-
-                <h5 class="modal-title fw-bold" id="inviteModalLabel">
-                    Send Team Invitation
-                </h5>
-
-                <button type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Close">
-                </button>
-
-            </div>
-
-
-            <div class="modal-body">
-
-                <p class="text-muted">
-
-                    Are you sure you want to send a graduation project team invitation to
-
-                    <strong id="selectedStudent">
-                        this student
-                    </strong>?
-
-                </p>
-
-                <div class="mb-3">
-
-                    <label for="invitationMessage"
-                           class="form-label fw-semibold">
-
-                        Optional Message
-
+    </main>
+
+    <!-- Invitation Modal -->
+    <div class="modal fade"
+         id="inviteModal"
+         tabindex="-1"
+         aria-labelledby="inviteModalLabel"
+         aria-hidden="true">
+
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0">
+
+                <div class="modal-header border-0">
+                    <h5 class="modal-title fw-bold" id="inviteModalLabel">
+                        Send Team Invitation
+                    </h5>
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                    </button>
+                </div>
+
+                <div class="modal-body">
+
+                    <p class="text-muted">
+                        Send a graduation project invitation to
+                        <strong id="inviteName">this student</strong>
+                        to join
+                        <strong>@Model.ProjectTitle</strong>?
+                    </p>
+
+                    <label for="inviteMessage" class="form-label fw-semibold">
+                        Message
+                        <span class="text-muted fw-normal">(optional)</span>
                     </label>
 
-                    <textarea id="invitationMessage"
-                              class="form-control"
+                    <textarea class="form-control"
+                              id="inviteMessage"
                               rows="3"
                               placeholder="Hello, we would love to have you on our graduation project team..."></textarea>
 
+                    <input type="hidden" id="inviteStudentId">
+
                 </div>
 
+                <div class="modal-footer border-0">
+
+                    <button type="button"
+                            class="btn btn-secondary btn-sm"
+                            data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-primary btn-sm"
+                            id="confirmInvite">
+                        Send Invitation
+                    </button>
+
+                </div>
             </div>
-
-
-            <div class="modal-footer border-0">
-
-                <button type="button"
-                        class="btn btn-secondary btn-sm"
-                        data-bs-dismiss="modal">
-
-                    Cancel
-
-                </button>
-
-                <button type="button"
-                        class="btn btn-primary btn-sm"
-                        id="sendInvitationBtn"
-                        disabled>
-
-                    Invitation Action Not Connected Yet
-
-                </button>
-
-            </div>
-
         </div>
-
     </div>
 
-</div>
+    <!-- ======= Footer ======= -->
+    <footer id="footer" class="footer dark-background">
+        <div class="container copyright text-center mt-4">
+            <p>
+                © <span>Copyright</span>
+                <strong class="px-1 sitename">UniPath</strong>
+                <span>All Rights Reserved</span>
+            </p>
+        </div>
+    </footer>
+    <!-- End Footer -->
+    <!-- Vendor JS Files -->
+    <script src="~/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/vendor/aos/aos.js"></script>
 
+    <!-- Main JS File -->
+    <script src="~/assets/js/main.js"></script>
 
-<!-- Footer -->
+    <!-- UniPath JS -->
+    <script src="~/assets/js/unipath.js"></script>
 
-<footer id="footer" class="footer dark-background mt-auto">
+    <!-- Team Formation JS -->
+    <script src="~/assets/js/pages/team-formation.js"></script>
 
-    <div class="container copyright text-center mt-4">
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
 
-        <p>
+            // Role filtering
+            const filterButtons = document.querySelectorAll("#roleFilter [data-role]");
+            const candidates = document.querySelectorAll(".candidate-item");
+            const emptyState = document.getElementById("candidateEmpty");
 
-            © <span>Copyright</span>
+            filterButtons.forEach(function (button) {
+                button.addEventListener("click", function () {
 
-            <strong class="px-1 sitename">UniPath</strong>
+                    filterButtons.forEach(function (btn) {
+                        btn.classList.remove("active");
+                    });
 
-            <span>All Rights Reserved</span>
+                    button.classList.add("active");
 
-        </p>
+                    const selectedRole = button.dataset.role;
+                    let visibleCount = 0;
 
-    </div>
+                    candidates.forEach(function (candidate) {
+                        const matches =
+                            selectedRole === "all" ||
+                            candidate.dataset.role === selectedRole;
 
-</footer>
+                        candidate.hidden = !matches;
 
+                        if (matches) {
+                            visibleCount++;
+                        }
+                    });
 
-<!-- Invitation Modal Script -->
+                    if (emptyState) {
+                        emptyState.hidden = visibleCount > 0;
+                    }
+                });
+            });
 
-<script>
+            // Invitation modal: populate selected student information
+            const inviteModal = document.getElementById("inviteModal");
 
-    const inviteModal = document.getElementById("inviteModal");
+            inviteModal.addEventListener("show.bs.modal", function (event) {
 
-    inviteModal.addEventListener("show.bs.modal", function (event) {
+                const button = event.relatedTarget;
 
-        const button = event.relatedTarget;
+                if (!button) return;
 
-        const studentName = button.getAttribute("data-student-name");
+                document.getElementById("inviteName").textContent =
+                    button.dataset.name || "this student";
 
-        const studentId = button.getAttribute("data-student-id");
+                document.getElementById("inviteStudentId").value =
+                    button.dataset.studentId || "";
 
-        document.getElementById("selectedStudent").textContent = studentName;
+                document.getElementById("inviteMessage").value = "";
+            });
 
-        document.getElementById("invitationMessage").value = "";
+            // Prevent pretending that an invitation was sent.
+            // This button needs a backend invitation endpoint before it can send anything.
+            document.getElementById("confirmInvite").addEventListener("click", function () {
+                alert("The invitation feature needs to be connected to the backend before invitations can be sent.");
+            });
 
-    });
+            // Initialize AOS if available
+            if (typeof AOS !== "undefined") {
+                AOS.init();
+            }
+        });
+    </script>
 
-</script>
+</body>
+</html>

@@ -1,4 +1,5 @@
-﻿namespace UniPath.Models
+﻿
+namespace UniPath.Models
 {
     public class InternshipApplication
     {
@@ -11,6 +12,8 @@
         public DateTime AppliedAt { get; set; }
 
         public string Status { get; set; } = string.Empty;
+
+        public string? CoverNote { get; set; }
 
         public Internship Internship { get; set; } = null!;
     }

@@ -25,4 +25,6 @@ secrets.json
 # Operating system
 .DS_Store
 Thumbs.db
+# Sample data - pending security review
+Database/UniPath_SampleData.sql
 
